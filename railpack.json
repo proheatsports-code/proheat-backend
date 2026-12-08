@@ -1,58 +1,61 @@
 {
-  "$schema": "https://schema.railpack.com",
-  "provider": "python",
-  "steps": {
-    "build": {
-      "inputs": [
-        {
-          "step": "install"
-        },
-        {
-          "local": true
-        }
-      ],
-      "commands": [
-        "python deploy/prepare_detector.py"
-      ]
-    }
-  },
-  "deploy": {
-    "aptPackages": [
-      "...",
-      "ffmpeg"
-    ],
-    "inputs": [
-      "...",
-      {
-        "step": "build",
-        "include": [
-          "/app/models"
-        ]
-      }
-    ],
-    "startCommand": "python deploy/start_web.py"
-  },
-  "exclude": [
-    ".git",
-    ".env",
-    ".env.*",
-    "**/.venv",
-    "**/__pycache__",
-    "**/node_modules",
-    "proheat_data",
-    "private_uploads",
-    "proof_uploads",
-    "video_uploads",
-    "temp_uploads",
-    "uploads",
-    "Prueba_*",
-    "Respaldo_*",
-    "*.db",
-    "*.db-wal",
-    "*.db-shm",
-    "*.sqlite",
-    "*.sqlite3",
-    "*.bak",
-    "*.backup*"
-  ]
+    "$schema":  "https://schema.railpack.com",
+    "provider":  "python",
+    "steps":  {
+                  "build":  {
+                                "inputs":  [
+                                               {
+                                                   "step":  "install"
+                                               },
+                                               {
+                                                   "local":  true,
+                                                   "include":  [
+                                                                   "."
+                                                               ]
+                                               }
+                                           ],
+                                "commands":  [
+                                                 "python deploy/prepare_detector.py"
+                                             ]
+                            }
+              },
+    "deploy":  {
+                   "aptPackages":  [
+                                       "...",
+                                       "ffmpeg"
+                                   ],
+                   "inputs":  [
+                                  "...",
+                                  {
+                                      "step":  "build",
+                                      "include":  [
+                                                      "/app/models"
+                                                  ]
+                                  }
+                              ],
+                   "startCommand":  "python deploy/start_web.py"
+               },
+    "exclude":  [
+                    ".git",
+                    ".env",
+                    ".env.*",
+                    "**/.venv",
+                    "**/__pycache__",
+                    "**/node_modules",
+                    "proheat_data",
+                    "private_uploads",
+                    "proof_uploads",
+                    "video_uploads",
+                    "temp_uploads",
+                    "uploads",
+                    "Prueba_*",
+                    "Respaldo_*",
+                    "*.db",
+                    "*.db-wal",
+                    "*.db-shm",
+                    "*.sqlite",
+                    "*.sqlite3",
+                    "*.bak",
+                    "*.backup*"
+                ]
 }
