@@ -15,3 +15,5 @@ app.py
 backend1.py
 index2.html
 proheat-backend/
+# Model prepared during the production build
+/models/

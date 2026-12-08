@@ -706,7 +706,7 @@ async function loadPremiumSection(key){
 
   try{
     if(!premiumCache[section.key]){
-      const res = await fetch(API + section.endpoint);
+      const res = await fetch(API + section.endpoint, {headers:{Authorization:"Bearer "+getToken()},cache:"no-store"});
       const data = await res.json();
       premiumCache[section.key] = Array.isArray(data.items) ? data.items : [];
     }

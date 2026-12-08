@@ -1,0 +1,6 @@
+'use strict';
+(()=>{
+ const bound=new WeakSet();
+ function scan(root=document){for(const box of root.querySelectorAll('.ph-carousel')){if(bound.has(box))continue;bound.add(box);const track=box.querySelector('.ph-slides'),count=box.querySelector('[data-slide-count]');const update=()=>{const n=track.children.length,index=Math.min(n-1,Math.max(0,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));count.textContent=`${index+1} / ${n}`;box.querySelector('[data-slide-step="-1"]').disabled=index===0;box.querySelector('[data-slide-step="1"]').disabled=index===n-1;};track.addEventListener('scroll',update,{passive:true});box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.slideStep){e.stopPropagation();track.scrollBy({left:Number(b.dataset.slideStep)*track.clientWidth,behavior:'smooth'});}if(b.dataset.carouselDownload){e.stopPropagation();b.disabled=true;try{const blob=await api('/media/'+encodeURIComponent(b.dataset.carouselDownload)+'?download=true',{blob:true});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='proheat-imagen.'+({'image/png':'png','image/webp':'webp'}[blob.type]||'jpg');a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(x){notice(x.message);}finally{b.disabled=false;}}});update();}}
+ window.proheatCarousel={scan};scan();
+})();

@@ -1003,6 +1003,9 @@ def premium_page():
 @app.get("/admin", response_model=None)
 def admin_page():
     admin_path = STATIC_DIR / "admin.html"
+    if os.getenv("PROHEAT_COMMUNITY_ENABLED", "false").lower() == "true":
+        from community_admin import admin_entry
+        return admin_entry(admin_path)
     if admin_path.exists():
         return FileResponse(admin_path)
     return JSONResponse({"message": "Sube admin.html a la carpeta static."})
@@ -1265,7 +1268,7 @@ def validate_internal_session(
 
     user = get_session_user_by_token(payload.token)
 
-    if user.get("status") != "active":
+    if user.get("status") != "active" and not community_linked_session_allowed(user):
         raise HTTPException(
             status_code=403,
             detail="Cuenta no activa.",
@@ -1291,9 +1294,7 @@ def get_authenticated_user(
         "name": user["name"],
         "email": user["email"],
         "role": user["role"],
-        "status": normalize_membership_status(
-            user["membership_end"]
-        )
+        "status": effective_community_membership(user)
     }
 
 
@@ -1329,7 +1330,7 @@ def login_user(payload: LoginIn):
     conn.commit()
     conn.close()
 
-    membership_status = normalize_membership_status(user["membership_end"])
+    membership_status = effective_community_membership(user)
 
     return {
         "message": "Login correcto.",
@@ -1465,9 +1466,7 @@ def get_membership(user_id: str):
     if not user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado.")
 
-    membership = normalize_membership_status(user["membership_end"])
-    if not user["membership_end"]:
-        membership = "pending"
+    membership = effective_community_membership(dict(user))
 
     return {
         "user_id": user["user_id"],
@@ -1827,6 +1826,16 @@ def paypal_create_order(user=Depends(require_logged_user)):
 
 @app.post("/paypal/capture-order/{order_id}")
 def paypal_capture_order(order_id: str, user=Depends(require_logged_user)):
+    # Native Premium only: never capture a channel order or another user's order here.
+    conn = db_connect()
+    try:
+        payment = conn.execute("SELECT user_id FROM paypal_payments WHERE paypal_order_id = ?", (order_id,)).fetchone()
+    finally:
+        conn.close()
+    if not payment:
+        raise HTTPException(status_code=404, detail="Orden Premium no encontrada.")
+    if payment["user_id"] != user["user_id"]:
+        raise HTTPException(status_code=403, detail="La orden pertenece a otra cuenta.")
     access_token = paypal_get_access_token()
 
     response = requests.post(
@@ -1901,6 +1910,10 @@ async def paypal_webhook(request: Request):
     is_valid = verify_paypal_webhook(headers, body)
     if not is_valid:
         raise HTTPException(status_code=400, detail="Webhook PayPal no válido.")
+
+    channel_payments = globals().get("_community_payment_service")
+    if channel_payments and channel_payments.webhook(body):
+        return {"status": "ok", "product": "tipster"}
 
     event_type = body.get("event_type", "")
 
@@ -4162,3 +4175,25 @@ def registro_gratuito_213():
     from fastapi.responses import FileResponse
     from pathlib import Path
     return FileResponse(Path(__file__).resolve().parent / "static" / "registro.html")
+
+# PROHEAT_COMMUNITY_V1: same native sessions, additive community tables.
+from community import install_community
+install_community(app, globals())
+
+# PROHEAT_COMMUNITY_BUSINESS_V1: benefits do not modify native membership dates.
+def effective_community_membership(user):
+    import community_business as cb
+    user = dict(user)
+    original = normalize_membership_status(user.get("membership_end"))
+    if original == "active" or not cb.enabled():
+        return original
+    conn = db_connect()
+    try:
+        return "active" if cb.benefits(conn,user["user_id"],globals())["premium_web"] else original
+    finally:
+        conn.close()
+
+def community_linked_session_allowed(user):
+    # Membership expiry removes benefits, not the ability to authenticate a linked account.
+    import community_business as cb
+    return cb.enabled() and user.get("status") in {"pending", "expired"}

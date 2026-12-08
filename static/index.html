@@ -847,7 +847,7 @@
       text-shadow: 2px 3px 0px rgba(255, 145, 0, 0.85);
     }
 </style>
-</head>
+<!-- PH_CONNECT_HOME_NEON_V1 --><link rel="stylesheet" href="/static/comunidad/home-connect.css?v=1"><script src="/static/comunidad/home-connect.js?v=1" defer></script></head>
 
 <body>
   <header class="topbar">
@@ -861,6 +861,7 @@
             <a class="menu-item" href="#videopick" id="menuVideoPick" onclick="closeMenu()">VideoPick</a>
             <a class="menu-item" href="#bot" id="menuBot" onclick="closeMenu()">Bot</a>
             <a class="menu-item" href="#premium-inline" id="menuPremiumInline" onclick="closeMenu()">Premium</a>
+            <a class="menu-item" href="/comunidad/" id="communityHomeLink" hidden>Comunidad ProHeat</a>
             <a class="menu-item" href="#contacto" id="menuContact" onclick="closeMenu()">Contacto</a>
           </div>
         </div>
@@ -2198,7 +2199,7 @@ showAuthMessage(mensaje, "error");
       container.innerHTML = `<div class="muted">${escapeHtml(t("loadingVideoText"))}</div>`;
 
       try {
-        const res = await fetch(`${API}/api/data/videopicks`);
+        const res = await fetch(`${API}/api/data/videopicks`, {headers:{Authorization:"Bearer "+localStorage.getItem("token")},cache:"no-store"});
         const data = await res.json();
         videoPickCache = Array.isArray(data.items) && data.items.length ? data.items[0] : null;
         renderVideoPick(videoPickCache);
@@ -2231,7 +2232,7 @@ showAuthMessage(mensaje, "error");
       }
 
       try {
-        const res = await fetch(`${API}${section.endpoint}`);
+        const res = await fetch(`${API}${section.endpoint}`, {headers:{Authorization:"Bearer "+localStorage.getItem("token")},cache:"no-store"});
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
         premiumCache[key] = items;
@@ -2340,5 +2341,6 @@ showAuthMessage(mensaje, "error");
   });
 })();
 </script>
+  <script src="/static/comunidad/home-link.js" defer></script>
 </body>
 </html>
