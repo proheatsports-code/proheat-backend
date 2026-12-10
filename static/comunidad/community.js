@@ -31,7 +31,7 @@ function renderPost(p){return `<article class="card post" data-post="${p.id}"><d
 let permissionPost=null;
 function updatePrivateContentOptions(){const box=$('privateContentOptions');box.hidden=!$('postChannel').value;if(!box.hidden)box.closest('details').open=true;}
 let officialNext=null,officialRequest=0;
-const officialView=()=>!S.channel&&!S.author&&['recent','following'].includes(S.mode);
+const officialView=()=>false; // Public and official posts share the chronological feed.
 function clearOfficial(){officialRequest++;officialNext=null;$('officialSection').hidden=true;$('officialFeed').replaceChildren();$('officialStatus').textContent='';$('moreOfficial').hidden=true;}
 async function loadOfficial(more=false){
  if(!officialView()||!S.me){clearOfficial();return;}
