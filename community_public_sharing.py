@@ -109,6 +109,41 @@ def install(app,native,ctx):
         return HTMLResponse(text,headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','X-Robots-Tag':'index, follow' if public else 'noindex',
             'Content-Security-Policy':"default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; frame-src 'self' https://www.youtube.com https://www.instagram.com https://www.facebook.com https://www.tiktok.com; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"})
 
+    @app.get('/api/community/public-feed')
+    def public_feed(before:int=Query(2147483647,ge=1),limit:int=Query(12,ge=1,le=20)):
+        if not ctx['enabled']():raise HTTPException(404,'Comunidad no disponible.')
+        with db() as c:
+            rows=c.execute('''SELECT p.id,u.role FROM community_posts p
+                JOIN users u ON u.user_id=p.user_id
+                JOIN community_profiles v ON v.user_id=p.user_id
+                WHERE p.id<? AND p.deleted=0 AND p.hidden=0
+                AND NOT EXISTS(SELECT 1 FROM community_post_channels pc WHERE pc.post_id=p.id)
+                AND NOT EXISTS(SELECT 1 FROM community_user_state s WHERE s.user_id=p.user_id AND s.suspended=1)
+                AND '''+carousel.POST_SQL+''' ORDER BY p.id DESC LIMIT ?''',(before,limit+1)).fetchall()
+            items=[]
+            for candidate in rows[:limit]:
+                pid=candidate['id']
+                try:r=gate(c,pid)
+                except HTTPException as error:
+                    if error.status_code==404:continue
+                    raise
+                media=c.execute("SELECT mime FROM community_media WHERE id=? AND user_id=? AND purpose='post'",(r['media_id'],r['user_id'])).fetchone() if r['media_id'] else None
+                media_type=media['mime'] if media else None
+                base=f'/api/community/shared/posts/{pid}'
+                mids=carousel.ids(c,pid,r['media_id'])
+                pick=c.execute('SELECT event,market,selection,odds,units,event_at,published_at FROM community_picks WHERE post_id=?',(pid,)).fetchone()
+                corrections=[dict(row) for row in c.execute('SELECT note,created_at FROM community_pick_corrections WHERE post_id=? ORDER BY id',(pid,))]
+                items.append({'id':pid,'author':r['display_name'],'content':r['content'],
+                    'sport':r['sport'],'created_at':r['created_at'],'is_official':candidate['role']=='superadmin',
+                    'images':[base+f'/media?index={i}' for i,_ in enumerate(mids)] if media_type and media_type.startswith('image/') else [],
+                    'media_url':base+'/media' if media else None,'media_type':media_type,
+                    'link':r['link'],'permalink':f'/comunidad/publicacion/{pid}',
+                    'pick':dict(pick) if pick else None,'corrections':corrections,
+                    'likes':c.execute('SELECT count(*) FROM community_reactions WHERE post_id=?',(pid,)).fetchone()[0]+guest_count(c,pid),
+                    'comments':c.execute('SELECT count(*) FROM community_comments WHERE post_id=? AND deleted=0',(pid,)).fetchone()[0]})
+            return JSONResponse({'items':items,'next':rows[limit-1]['id'] if len(rows)>limit else None},
+                headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+
     @app.get('/api/community/shared/posts/{pid}')
     def view(pid:int,request:Request):
         u=optional_user(request)
