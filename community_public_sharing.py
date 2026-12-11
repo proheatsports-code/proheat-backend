@@ -196,3 +196,6 @@ def install(app,native,ctx):
             target=(ctx['media_dir']/m['filename']).resolve()
             if target.parent!=ctx['media_dir'].resolve() or not target.is_file():raise HTTPException(404)
             return FileResponse(target,media_type=m['mime'],headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Disposition':'inline'})
+
+    import community_post_views
+    community_post_views.install(app, native, ctx, locals())
