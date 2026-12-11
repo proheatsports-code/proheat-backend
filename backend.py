@@ -360,6 +360,8 @@ boot()
 
 # Rutas de recuperacion de contrasenas
 register_recovery_routes(app, db_connect)
+from registration_completion import register_registration_completion_routes
+register_registration_completion_routes(app, db_connect)
 
 # =========================
 # SCHEMAS
