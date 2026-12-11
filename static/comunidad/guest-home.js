@@ -10,7 +10,7 @@
   navigation.id = 'guestNavigation';
   navigation.setAttribute('aria-label', 'Acceso a ProHeat Sports');
   navigation.hidden = true;
-  navigation.innerHTML = '<a class="button primary guest-register" href="/registro" target="_top">Registrarse</a><a class="button guest-secondary" href="/?vista=clasica" target="_top">Picks gratuitas</a><a class="button guest-secondary" href="/quinielas/" target="_top">Quinielas</a>';
+  navigation.innerHTML = '<a class="button primary guest-register" href="/registro" target="_top">Registrarse</a><a class="button guest-login" href="/comunidad/?entrar=1#loginForm" target="_top">Iniciar sesión</a><a class="button guest-secondary" href="/?vista=clasica" target="_top">Picks gratuitas</a><a class="button guest-secondary" href="/quinielas/" target="_top">Quinielas</a>';
   header.append(navigation);
   const home = document.createElement('main');
   home.id = 'guestHome';
