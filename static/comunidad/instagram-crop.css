@@ -1,0 +1,10 @@
+/* Crop Instagram's surrounding UI without changing the embedded document. */
+.connect-external.instagram .ig-crop-window{--ig-top:84px;--ig-aspect:4 / 5;position:relative;overflow:hidden;width:100%;max-width:640px;margin:0 auto;aspect-ratio:var(--ig-aspect);background:#000}
+.connect-external.instagram .ig-crop-window>iframe{position:absolute;top:calc(0px - var(--ig-top));left:0;width:100%;height:calc(100% + 480px);min-height:0;border:0;display:block;background:#000}
+.connect-external.instagram.ig-show-full .ig-crop-window{aspect-ratio:auto;overflow:visible}
+.connect-external.instagram.ig-show-full .ig-crop-window>iframe{position:static;height:640px;min-height:300px}
+.connect-external.instagram .ig-crop-tools{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:10px;background:#08090a;color:#fff;font-size:13px}
+.connect-external.instagram .ig-crop-tools button,.connect-external.instagram .ig-crop-tools summary{font:inherit;color:#ffc36b;min-height:42px;border:1px solid #81531f;border-radius:8px;background:#111;padding:10px 13px;cursor:pointer}
+.connect-external.instagram .ig-crop-tools details{flex:1;min-width:170px}.connect-external.instagram .ig-crop-tools details[hidden]{display:none}
+.connect-external.instagram .ig-crop-tools label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 0}.connect-external.instagram .ig-crop-tools input{flex:1;min-width:120px;min-height:36px;accent-color:#ff9e18}
+.connect-external.instagram .ig-crop-tools :is(button,summary,input):focus-visible{outline:2px solid #fff;outline-offset:3px}
