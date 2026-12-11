@@ -2586,77 +2586,9 @@ def admin_list_free_picks_video(admin=Depends(require_admin)):
 # =========================
 
 @app.post("/admin/upload-excel")
-async def admin_upload_excel(
-    file: UploadFile = File(...),
-    admin=Depends(require_admin)
-):
-    filename = file.filename or ""
-    suffix = Path(filename).suffix.lower()
-
-    if suffix not in {".xlsx", ".xlsm", ".xls"}:
-        raise HTTPException(status_code=400, detail="Solo se permiten archivos Excel (.xlsx, .xlsm, .xls).")
-
-    stored_name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{Path(filename).name}"
-    temp_file_path = TEMP_UPLOADS_DIR / stored_name
-
-    try:
-        content = await file.read()
-        with open(temp_file_path, "wb") as f:
-            f.write(content)
-
-        result = process_excel_to_json(temp_file_path, DATA_DIR)
-
-        # =========================
-        # HISTORIAL CON FECHA Y HORA
-        # =========================
-        # Mantiene latest.json como la tabla activa para web/bot,
-        # y guarda copias únicas por carga para auditoría/historial.
-        history_dir = DATA_DIR / "history"
-        excel_history_dir = history_dir / "excel_uploads"
-        json_history_dir = history_dir / "json_snapshots"
-        excel_history_dir.mkdir(parents=True, exist_ok=True)
-        json_history_dir.mkdir(parents=True, exist_ok=True)
-
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        safe_original_name = Path(filename).name or "upload.xlsx"
-
-        excel_history_path = excel_history_dir / f"{timestamp}_{safe_original_name}"
-        shutil.copy(temp_file_path, excel_history_path)
-
-        latest_path = DATA_DIR / "latest.json"
-        json_history_path = json_history_dir / f"{timestamp}_{safe_original_name.rsplit('.', 1)[0]}.json"
-
-        if latest_path.exists():
-            shutil.copy(latest_path, json_history_path)
-
-        write_admin_log(
-            admin_user_id=admin["user_id"],
-            action="upload_excel",
-            details=(
-                f"Archivo: {stored_name} | Fecha: {result.get('date')} | "
-                f"Historial Excel: {excel_history_path.name} | "
-                f"Historial JSON: {json_history_path.name if latest_path.exists() else 'N/A'}"
-            )
-        )
-
-        return {
-            "status": "ok",
-            "message": "Excel procesado correctamente.",
-            "source_file": result.get("source_file"),
-            "date": result.get("date"),
-            "generated_at": result.get("generated_at"),
-            "counts": result.get("counts", {}),
-            "latest_path": result.get("latest_path"),
-            "daily_path": result.get("daily_path"),
-            "history": {
-                "timestamp": timestamp,
-                "excel_file": str(excel_history_path),
-                "json_snapshot": str(json_history_path) if latest_path.exists() else None,
-            },
-        }
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error procesando Excel: {e}")
+async def admin_upload_excel(file: UploadFile = File(...), admin=Depends(require_admin)):
+    # Existing clients keep the same immediate-upload endpoint and native auth.
+    return await app.state.excel_publications.upload(file, admin)
 
 # =========================
 # DATA ENDPOINTS FOR INDEX
@@ -4197,3 +4129,7 @@ def community_linked_session_allowed(user):
     # Membership expiry removes benefits, not the ability to authenticate a linked account.
     import community_business as cb
     return cb.enabled() and user.get("status") in {"pending", "expired"}
+
+# PROHEAT_EXCEL_PUBLICATIONS_V1
+from excel_publications import install as install_excel_publications
+install_excel_publications(app, globals())
