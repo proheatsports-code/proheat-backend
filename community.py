@@ -611,5 +611,8 @@ def install_community(app, native):
     import community_social_sync
     community_social_sync.install(app,native,{**locals(),'PostIn':PostIn,'SPORTS':SPORTS})
 
+    import community_comment_visibility
+    community_comment_visibility.install(app,native,locals())
+
     import community_post_editing
     community_post_editing.install(app,native,locals())

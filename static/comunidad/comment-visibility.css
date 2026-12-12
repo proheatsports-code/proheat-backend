@@ -1,0 +1,11 @@
+#conversationTools[hidden],.conversation-comment-body[hidden],.conversation-comment-controls>[hidden]{display:none!important}
+#conversationTools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 16px;border:1px solid #674822;border-radius:12px;background:#111414}
+#conversationTools small{display:block;font-size:12px;color:#bfc0b8}
+#conversationTools button,.conversation-local-tools button,.conversation-comment-controls button{min-height:44px;font-size:13px;padding:9px 12px}
+.conversation-tools-actions{display:flex;gap:8px;flex-wrap:wrap}
+#conversationStatus:empty{display:none}#conversationStatus{width:100%;font-size:12px;color:#ffca77}
+.conversation-local-tools{display:flex;justify-content:flex-end;margin-bottom:12px}
+.conversation-comment-controls{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+.conversation-comment-controls span{flex:1;font-size:13px;color:#bebfb8}
+.conversation-comment-controls button{color:#ffcb7b;background:transparent}
+@media(max-width:600px){#conversationTools{align-items:stretch}#conversationTools>div{width:100%}.conversation-tools-actions{display:grid;grid-template-columns:1fr 1fr}.conversation-tools-actions button{width:100%;min-width:0}.conversation-local-tools button{width:100%}.conversation-comment-controls{gap:6px}}
