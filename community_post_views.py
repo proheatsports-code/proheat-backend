@@ -78,15 +78,17 @@ def install(app,native,ctx,public):
         if not parts or len(parts)>25 or any(not p.isascii() or not p.isdigit() or not 0<int(p)<2**63 for p in parts):
             raise HTTPException(422,'Publicaciones invalidas.')
         u=public['optional_user'](request)
-        result={}
+        result={};durations={}
         with db() as c:
             for pid in dict.fromkeys(map(int,parts)):
-                try:accessible(c,pid,u)
+                try:post=accessible(c,pid,u)
                 except HTTPException as e:
                     if e.status_code in (403,404):continue
                     raise
                 result[str(pid)]=count(c,pid)
-        return public['response']({'views':result},request)
+                proheat=post['user_id']==ADMIN_ID and bool(c.execute("SELECT 1 FROM users WHERE user_id=? AND role='superadmin'",(ADMIN_ID,)).fetchone())
+                durations[str(pid)]=500 if proheat else 1000
+        return public['response']({'views':result,'minimum_visible_ms':durations},request)
     @app.post('/api/community/posts/{pid}/view')
     def view(pid:int,payload:ViewIn,request:Request):
         if not ctx['enabled']():raise HTTPException(404)

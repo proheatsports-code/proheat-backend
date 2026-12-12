@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   if (window.proheatPostViews) return;
-  const groups = new Map(), totals = new Map(), requested = new Set();
+  const groups = new Map(), totals = new Map(), delays = new Map(), requested = new Set();
   let generation = 0, queued = false, postsQueue = Promise.resolve();
   const auth = () => localStorage.getItem('proheat_manual_logout') === '1' ? '' : localStorage.getItem('token') || '';
   let currentAuth = auth();
@@ -48,8 +48,12 @@
       const data = await response.json();
       if (epoch !== generation) return;
       for (const [id,count] of Object.entries(data.views || {})) {
-        if (Number.isSafeInteger(count) && count >= 0) { totals.set(id,Math.max(totals.get(id) || 0,count)); render(id); }
+        if (Number.isSafeInteger(count) && count >= 0) {
+          totals.set(id,Math.max(totals.get(id) || 0,count));
+          delays.set(id,data.minimum_visible_ms?.[id] === 500 ? 500 : 1000);render(id);
+        }
       }
+      check();
     } catch {}
   }
   async function send(id,eventId,epoch,token) {
@@ -74,22 +78,26 @@
       } finally { clearTimeout(timeout); }
     }
   }
-  function stop(group) { clearTimeout(group.timer);group.timer=null;group.visible=false; }
+  function stop(group) { clearTimeout(group.timer);group.timer=null;group.visible=false;group.sent=false;group.started=0;group.delay=0; }
   function check() {
     const allowed = !document.hidden && !document.querySelector('dialog[open]');
     for (const [id,group] of groups) {
       const isVisible = allowed && [...group.nodes].some(visible);
       if (!isVisible) { stop(group);continue; }
-      if (group.visible) continue;
-      group.visible=true;
+      if (!group.visible) {group.visible=true;group.started=performance.now();}
+      if (group.sent) continue;
+      const delay=delays.get(id) || 1000;
+      if (group.timer && group.delay===delay) continue;
+      clearTimeout(group.timer);group.delay=delay;
       const epoch=generation,token=currentAuth;
       group.timer=setTimeout(() => {
         group.timer=null;
-        if (epoch!==generation || !group.visible || document.hidden || document.querySelector('dialog[open]') || ![...group.nodes].some(visible)) return;
+        if (epoch!==generation || !group.visible || document.hidden || document.querySelector('dialog[open]') || ![...group.nodes].some(visible)) {stop(group);return;}
+        group.sent=true;
         const eventId=crypto.randomUUID();
         // Serialize guest requests so one browser keeps the signed cookie from its first response.
         postsQueue=postsQueue.then(() => send(id,eventId,epoch,token)).catch(() => {});
-      },1000);
+      },Math.max(0,delay-(performance.now()-group.started)));
     }
   }
   function scan() {
@@ -100,7 +108,7 @@
     for (const card of document.querySelectorAll('article.post, article.guest-post, #sharedPost, #post.card')) {
       const id=identify(card);if(!id)continue;
       let group=groups.get(id);
-      if(!group){group={nodes:new Set(),visible:false,timer:null};groups.set(id,group);}
+      if(!group){group={nodes:new Set(),visible:false,timer:null,sent:false,started:0,delay:0};groups.set(id,group);}
       if(!group.nodes.has(card)){group.nodes.add(card);intersection?.observe(card);}
       render(id);
       if(!requested.has(id)){requested.add(id);newIds.push(id);}
@@ -113,7 +121,7 @@
   function syncIdentity() {
     const token=auth();
     if(token===currentAuth)return;
-    generation++;currentAuth=token;requested.clear();totals.clear();
+    generation++;currentAuth=token;requested.clear();totals.clear();delays.clear();
     for(const group of groups.values())stop(group);
     schedule();
   }
