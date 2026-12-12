@@ -1,0 +1,8 @@
+/* Two visual lines on every viewport. The complete caption remains in the DOM. */
+.post .post-text.ph-caption{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:1.55;max-height:3.1em;overflow:hidden;overflow-wrap:anywhere}
+.post .post-text.ph-caption.ph-caption-expanded{display:block;-webkit-line-clamp:unset;line-clamp:unset;max-height:none;overflow:visible}
+.post .post-text.ph-caption-long{margin-bottom:0}
+.post .ph-caption-toggle{display:block;min-height:44px;padding:7px 0;margin:0 0 8px;border:0;border-radius:4px;background:transparent;box-shadow:none;color:#ffc15b;font:inherit;font-size:14px;font-weight:700;line-height:1.4;text-align:left;cursor:pointer}
+.post .ph-caption-toggle:hover{color:#ffdb9d;text-decoration:underline}
+.post .ph-caption-toggle:focus-visible{outline:2px solid #ffbf47;outline-offset:3px}
+.post .ph-caption-toggle[hidden]{display:none!important}
