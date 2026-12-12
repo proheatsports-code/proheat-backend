@@ -47,6 +47,22 @@ def register_view(c,post,viewer_key,event_id,user):
             ON CONFLICT(post_id) DO UPDATE SET total=total+1''',(post['id'],))
     return {'post_id':post['id'],'views':count(c,post['id']),'counted':bool(inserted)}
 
+def public_origin_matches(value,request):
+    # Use the configured public origin, not Railway's internal HTTP transport
+    # or untrusted forwarded headers. Local trials use the existing origin helper.
+    from community_link_previews import origin as public_origin
+    expected=urlsplit(public_origin(request))
+    try:
+        supplied=urlsplit(value.strip())
+        if supplied.username is not None or supplied.password is not None or supplied.path or supplied.query or supplied.fragment:
+            return False
+        def normalized(url):
+            if url.scheme not in ('http','https') or not url.hostname:return None
+            return (url.scheme.lower(),url.hostname.lower(),url.port or (443 if url.scheme=='https' else 80))
+        return normalized(supplied) is not None and normalized(supplied)==normalized(expected)
+    except ValueError:
+        return False
+
 def install(app,native,ctx,public):
     db=ctx['db']
     def init():
@@ -77,7 +93,7 @@ def install(app,native,ctx,public):
         if not 0<pid<2**63:raise HTTPException(404)
         if request.headers.get('x-proheat-action')!='view':raise HTTPException(403,'Solicitud de vista invalida.')
         origin=request.headers.get('origin')
-        if origin and (urlsplit(origin).scheme,urlsplit(origin).netloc)!=(request.url.scheme,request.url.netloc):
+        if origin and not public_origin_matches(origin,request):
             raise HTTPException(403,'Origen no permitido.')
         u=public['optional_user'](request)
         with db(True) as c:
