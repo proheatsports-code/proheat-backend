@@ -103,3 +103,13 @@ body.ph-quinielas-theme .app-shell>.community-creator>div{box-sizing:border-box;
 body.ph-quinielas-theme .app-shell>.community-creator>div :is(input,select,textarea){box-sizing:border-box;max-width:100%}
 body.ph-quinielas-theme .app-shell:has(>.community-creator)>:is(.hero-v2,.home-grid){box-sizing:border-box;width:100%}
 @media(max-width:760px){body.ph-quinielas-theme .app-shell>.community-creator{width:calc(100% - 24px);margin:0 auto 12px}body.ph-quinielas-theme .app-shell>.community-creator>button{width:100%;padding:12px;font-size:14px}body.ph-quinielas-theme .app-shell>.community-creator>div{padding:14px 12px}}
+
+/* ph-creator-fields-v1 */
+body.ph-quinielas-theme .community-creator form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:16px 0 22px;min-width:0}
+body.ph-quinielas-theme .community-creator form>label{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;margin:0;color:#e5dfd5;font:600 14px/1.5 Inter,Arial,sans-serif}
+body.ph-quinielas-theme .community-creator :is(input,select,textarea){box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;margin:0;padding:12px;font:400 16px/1.4 Inter,Arial,sans-serif;color:#fff;background:#0a0b0c;border:1px solid #98662d;border-radius:10px;position:static;transform:none!important;scale:1!important;zoom:1!important;transition:border-color .15s;scroll-margin-block:90px;color-scheme:dark}
+body.ph-quinielas-theme .community-creator :is(input,select){height:48px}
+body.ph-quinielas-theme .community-creator :is(input,select,textarea):focus{outline:2px solid #ffb52b;outline-offset:2px;box-shadow:none;transform:none!important;scale:1!important;zoom:1!important}
+body.ph-quinielas-theme .community-creator form>button{justify-self:start;min-height:46px;padding:11px 20px;margin:0}
+body.ph-quinielas-theme .community-creator form>:is(h3,h4,p){margin:0;line-height:1.5}
+body.ph-quinielas-theme .community-creator :is(input[type=date],input[type=time]){appearance:auto;-webkit-appearance:auto}
