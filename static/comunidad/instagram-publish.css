@@ -1,0 +1,9 @@
+#instagramPublishControls{margin:16px 0;padding:16px;border:1px solid #a66b13;border-radius:12px;min-width:0}
+#instagramPublishControls[hidden]{display:none!important}
+#instagramPublishControls .instagram-opt{display:flex;align-items:flex-start;gap:10px;line-height:1.4}
+#instagramPublishControls input[type=checkbox],#scheduledEdit [data-instagram-schedule] input{width:22px!important;height:22px!important;min-height:22px!important;flex:0 0 22px;margin:0;transform:none!important}
+#instagramJobsDialog{width:min(680px,calc(100vw - 32px));box-sizing:border-box;max-height:85dvh;overflow:auto}
+#instagramJobsDialog p,#instagramPublishControls p{overflow-wrap:anywhere;line-height:1.5}
+.instagram-job{padding:16px 0;border-bottom:1px solid #735021;display:flex;flex-wrap:wrap;gap:12px}
+.instagram-job strong,.instagram-job p{width:100%;margin:0}
+#instagramJobsDialog button{min-height:44px;margin:4px}

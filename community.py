@@ -18,6 +18,7 @@ from fastapi import Depends, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, StrictBool
 import community_business as business
+import community_instagram_publish  # PH_INSTAGRAM_PUBLISH_V1
 
 SPORTS = {'football':'Fútbol','american_football':'Fútbol americano','basketball':'Básquetbol',
           'baseball':'Béisbol','hockey':'Hockey','boxing':'Boxeo','other':'Otros deportes'}
@@ -66,6 +67,7 @@ class PickIn(BaseModel):
     event_at: int = Field(ge=1)
 
 class PostIn(BaseModel):
+    publish_instagram: StrictBool = False
     media_ids:list[str]=Field(default_factory=list,max_length=10)
     allow_download:StrictBool=False
     allow_share:StrictBool=False
@@ -336,6 +338,7 @@ def install_community(app, native):
             return {'items':[post_row(c,r,u) for r in rows],'next':rows[-1]['id'] if len(rows)==limit else None,'access_state':access_control.state(c,uid)}
 
     def validate_post(c,payload,u,now,publication_at=None,schedule_id=None):
+        community_instagram_publish.validate(c,payload,u)
         access_control.can_publish(c,u)
         attachments=carousel.payload_ids(payload);payload.media_ids=attachments;payload.media_id=attachments[0] if attachments else None
         if payload.sport not in SPORTS:raise HTTPException(422,'Selecciona un deporte.')
@@ -368,6 +371,7 @@ def install_community(app, native):
         if payload.pick:
             pick=payload.pick
             c.execute('INSERT INTO community_picks VALUES (?,?,?,?,?,?,?,?)',(pid,pick.event,pick.market,pick.selection,pick.odds,pick.units,pick.event_at,now))
+        community_instagram_publish.enqueue(c,payload,u,pid,now)
         return pid
 
     @app.post('/api/community/posts')
@@ -616,3 +620,5 @@ def install_community(app, native):
 
     import community_post_editing
     community_post_editing.install(app,native,locals())
+
+    community_instagram_publish.install(app,native,{**locals(),"PostIn":PostIn})
