@@ -24,8 +24,8 @@ SCHEMA = '''CREATE TABLE IF NOT EXISTS community_instagram_jobs (
  CREATE INDEX IF NOT EXISTS community_instagram_due ON community_instagram_jobs(status,next_at);'''
 ACTIVE = ('pending', 'preparing', 'processing', 'publishing')
 LABELS = {'pending':'Pendiente', 'preparing':'Preparando', 'processing':'Procesando en Instagram',
-          'publishing':'Confirmando envÃ­o', 'published':'Publicada', 'error':'Error',
-          'review':'Revisar envÃ­o', 'cancelled':'Cancelada'}
+          'publishing':'Confirmando envío', 'published':'Publicada', 'error':'Error',
+          'review':'Revisar envío', 'cancelled':'Cancelada'}
 
 def enabled():
     return os.getenv('PROHEAT_INSTAGRAM_ENABLED','false').lower() == 'true'
@@ -43,24 +43,24 @@ def config():
     if not token or not re.fullmatch(r'\d{5,30}',account) or not re.fullmatch(r'v\d+\.\d+',version):
         raise HTTPException(503,'Falta configurar Instagram en el servidor.')
     if p.scheme != 'https' or not p.hostname or p.username or p.password or p.query or p.fragment or p.path:
-        raise HTTPException(503,'PROHEAT_PUBLIC_BASE_URL debe ser el origen HTTPS pÃºblico sin rutas.')
+        raise HTTPException(503,'PROHEAT_PUBLIC_BASE_URL debe ser el origen HTTPS público sin rutas.')
     return token, account, origin, version
 
 def validate(c, payload, u):
     if not getattr(payload,'publish_instagram',False): return
     if not allowed(u): raise HTTPException(403,'Solo la cuenta oficial autorizada puede publicar en Instagram.')
-    if not enabled(): raise HTTPException(409,'La publicaciÃ³n en Instagram estÃ¡ desactivada en el servidor.')
+    if not enabled(): raise HTTPException(409,'La publicación en Instagram está desactivada en el servidor.')
     config()
-    if payload.channel_id: raise HTTPException(422,'Instagram solo admite publicaciones del muro pÃºblico.')
+    if payload.channel_id: raise HTTPException(422,'Instagram solo admite publicaciones del muro público.')
     if len(payload.content) > 2200: raise HTTPException(422,'Instagram admite hasta 2200 caracteres. Acorta el texto.')
     mids = carousel.payload_ids(payload)
     if not mids: raise HTTPException(422,'Para Instagram adjunta una imagen o video; los enlaces externos no se copian.')
     for mid in mids:
         row = c.execute('SELECT mime FROM community_media WHERE id=? AND user_id=?',(mid,u['user_id'])).fetchone()
         if not row or row['mime'] not in {'image/jpeg','image/png','image/webp','video/mp4'}:
-            raise HTTPException(422,'Instagram admite imÃ¡genes JPEG/PNG/WebP y videos MP4. Convierte el WebM antes de enviarlo.')
+            raise HTTPException(422,'Instagram admite imágenes JPEG/PNG/WebP y videos MP4. Convierte el WebM antes de enviarlo.')
         if len(mids)>1 and not row['mime'].startswith('image/'):
-            raise HTTPException(422,'Para Instagram usa un video individual o un carrusel de imÃ¡genes.')
+            raise HTTPException(422,'Para Instagram usa un video individual o un carrusel de imágenes.')
 
 def enqueue(c, payload, u, pid, now):
     if getattr(payload,'publish_instagram',False):
@@ -92,7 +92,7 @@ class Graph:
             # Meta messages may include URLs or credentials. Store codes, never raw errors.
             try: code=json.loads(e.read(100_000)).get('error',{}).get('code','')
             except Exception: code=''
-            raise RuntimeError('Instagram rechazÃ³ la solicitud (HTTP '+str(e.code)+', cÃ³digo '+str(code)+').') from None
+            raise RuntimeError('Instagram rechazó la solicitud (HTTP '+str(e.code)+', código '+str(code)+').') from None
         except Exception:
             raise RuntimeError('No se pudo confirmar la respuesta de Instagram. Revisa el estado antes de reintentar.') from None
 
@@ -102,18 +102,18 @@ class Service:
         self.folder=Path(ctx['media_dir'])/'instagram_exports'
     def current(self,c,job):
         p=c.execute('SELECT * FROM community_posts WHERE id=?',(job['post_id'],)).fetchone()
-        if not p or p['deleted'] or p['hidden']: raise HTTPException(409,'La publicaciÃ³n fue retirada u ocultada.')
+        if not p or p['deleted'] or p['hidden']: raise HTTPException(409,'La publicación fue retirada u ocultada.')
         u=c.execute('SELECT * FROM users WHERE user_id=?',(job['owner'],)).fetchone()
-        if not u or not allowed(dict(u)): raise HTTPException(403,'La cuenta ya no estÃ¡ autorizada.')
+        if not u or not allowed(dict(u)): raise HTTPException(403,'La cuenta ya no está autorizada.')
         self.ctx['get_post'](c,p['id'],dict(u)) # Includes moderation, membership and account checks.
         if c.execute('SELECT 1 FROM community_post_channels WHERE post_id=?',(p['id'],)).fetchone():
-            raise HTTPException(403,'No se envÃ­a contenido de canales privados.')
+            raise HTTPException(403,'No se envía contenido de canales privados.')
         mids=carousel.ids(c,p['id'],p['media_id'])
-        if not mids or len(p['content'])>2200: raise HTTPException(409,'Revisa el texto o los archivos de la publicaciÃ³n.')
+        if not mids or len(p['content'])>2200: raise HTTPException(409,'Revisa el texto o los archivos de la publicación.')
         media=[]
         for mid in mids:
             row=c.execute('SELECT * FROM community_media WHERE id=?',(mid,)).fetchone()
-            if not row or not moderation.available(c,mid): raise HTTPException(409,'Archivo pendiente o rechazado por moderaciÃ³n.')
+            if not row or not moderation.available(c,mid): raise HTTPException(409,'Archivo pendiente o rechazado por moderación.')
             media.append(dict(row))
         return dict(p),media
     def update(self,pid,nonce,**values):
@@ -167,13 +167,13 @@ class Service:
                 p=c.execute('SELECT * FROM community_posts WHERE id=?',(pid,)).fetchone()
                 mids=carousel.ids(c,pid,p['media_id']) if p else []
                 if p and not p['deleted'] and not p['hidden'] and any(not moderation.available(c,m) for m in mids):
-                    if publishing: raise HTTPException(409,'El contenido cambiÃ³ durante la confirmaciÃ³n del envÃ­o.')
-                    self.update(pid,nonce,next_at=now+30,error='Esperando aprobaciÃ³n de todos los archivos.');return
+                    if publishing: raise HTTPException(409,'El contenido cambió durante la confirmación del envío.')
+                    self.update(pid,nonce,next_at=now+30,error='Esperando aprobación de todos los archivos.');return
                 post,media=self.current(c,job)
             cid=job['container_id']
             if publishing:
                 status=self.graph.call('GET',cid,{'fields':'status_code'}).get('status_code') if cid else ''
-                self.update(pid,nonce,status='published' if status=='PUBLISHED' else 'review',error='' if status=='PUBLISHED' else 'EnvÃ­o sin confirmaciÃ³n. Comprueba Instagram; no se reenviarÃ¡ automÃ¡ticamente.',updated_at=now)
+                self.update(pid,nonce,status='published' if status=='PUBLISHED' else 'review',error='' if status=='PUBLISHED' else 'Envío sin confirmación. Comprueba Instagram; no se reenviará automáticamente.',updated_at=now)
                 return
             if not cid:
                 self.update(pid,nonce,status='preparing',updated_at=now)
@@ -193,7 +193,7 @@ class Service:
                 return
             status=self.graph.call('GET',cid,{'fields':'status_code'}).get('status_code')
             if status=='IN_PROGRESS':
-                if now-job['created_at']>86400:raise HTTPException(409,'Instagram no terminÃ³ el procesamiento. Revisa la publicaciÃ³n.')
+                if now-job['created_at']>86400:raise HTTPException(409,'Instagram no terminó el procesamiento. Revisa la publicación.')
                 self.update(pid,nonce,next_at=now+30);return
             if status=='PUBLISHED':self.update(pid,nonce,status='published',updated_at=now,error='');return
             if status!='FINISHED':raise HTTPException(409,'Instagram no pudo procesar el archivo. Estado: '+str(status))
@@ -202,14 +202,14 @@ class Service:
             with self.db() as c:
                 latest,latest_media=self.current(c,job)
                 if job['snapshot']!=json.dumps([latest['content'],[m['id'] for m in latest_media]]):
-                    raise HTTPException(409,'La publicaciÃ³n cambiÃ³ durante la preparaciÃ³n. Reintenta para enviar la versiÃ³n actual.')
+                    raise HTTPException(409,'La publicación cambió durante la preparación. Reintenta para enviar la versión actual.')
             # Commit intent BEFORE sending. A crash/timeout can never trigger a blind resend.
             if not self.update(pid,nonce,status='publishing',updated_at=now):return
             publishing=True
             result=self.graph.call('POST',account+'/media_publish',{'creation_id':cid})
             self.update(pid,nonce,status='published',remote_id=str(result['id']),updated_at=now,error='')
         except Exception as e:
-            detail=e.detail if isinstance(e,HTTPException) else str(e) if isinstance(e,RuntimeError) else 'No se pudo preparar el envÃ­o. Revisa el archivo y la configuraciÃ³n.'
+            detail=e.detail if isinstance(e,HTTPException) else str(e) if isinstance(e,RuntimeError) else 'No se pudo preparar el envío. Revisa el archivo y la configuración.'
             # HTTP errors are sanitized; arbitrary exceptions never reach clients.
             self.update(pid,nonce,status='publishing' if publishing else 'error',next_at=now+30,updated_at=now,error=str(detail)[:300])
         finally:
@@ -265,10 +265,10 @@ def install(app,native,ctx):
     @app.post('/api/community/instagram/jobs/{pid}/retry')
     def retry(pid:int,u=Depends(actor)):
         official(u)
-        if not enabled():raise HTTPException(409,'Instagram estÃ¡ desactivado.')
+        if not enabled():raise HTTPException(409,'Instagram está desactivado.')
         with ctx['db'](True) as c:
             j=c.execute('SELECT * FROM community_instagram_jobs WHERE post_id=? AND owner=?',(pid,u['user_id'])).fetchone()
-            if not j or j['status']!='error' or j['lease_until']>time.time():raise HTTPException(409,'Solo se reintentan errores previos al envÃ­o. Los envÃ­os dudosos requieren revisiÃ³n en Instagram.')
+            if not j or j['status']!='error' or j['lease_until']>time.time():raise HTTPException(409,'Solo se reintentan errores previos al envío. Los envíos dudosos requieren revisión en Instagram.')
             service.current(c,j)
             c.execute("UPDATE community_instagram_jobs SET status='pending',container_id='',error='',next_at=0 WHERE post_id=?",(pid,))
         return {'ok':True}
@@ -277,7 +277,7 @@ def install(app,native,ctx):
         official(u)
         with ctx['db'](True) as c:
             n=c.execute("UPDATE community_instagram_jobs SET status='cancelled',grant_token='',updated_at=? WHERE post_id=? AND owner=? AND status IN ('pending','processing','error') AND lease_until<=?",(int(time.time()),pid,u['user_id'],int(time.time()))).rowcount
-            if not n:raise HTTPException(409,'El envÃ­o ya comenzÃ³ o no se puede cancelar. Cancelar aquÃ­ no elimina una publicaciÃ³n de Instagram.')
+            if not n:raise HTTPException(409,'El envío ya comenzó o no se puede cancelar. Cancelar aquí no elimina una publicación de Instagram.')
         return {'ok':True}
     @app.get('/api/community/instagram/media/{pid}/{index}/{grant}')
     def media(pid:int,index:int,grant:str):
