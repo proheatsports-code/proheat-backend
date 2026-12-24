@@ -15,7 +15,7 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
  }
  async function action(fn){if(saving.current)return;saving.current=true;setBusy(true);setMessage('');try{await fn()}catch(e){setMessage(e.message)}finally{saving.current=false;setBusy(false)}}
  async function loadMine(){const own=await request('/quinielas');setItems(own);try{setBenefits(await request('/me'))}catch(e){setBenefits(null);setMessage(e.message)}return own}
- async function open(item,keepRows=false){if(!keepRows){setRows([]);setCreated(null);setCreateUnknown(false)}setEditing(null);setDeleting(null);setSelected(item);setMatchSport(item.sport==='mixed'?'mixed':sportChoice(item.sport));setBatchOther(item.sport?.startsWith('other:')?item.sport.slice(6):'');setMatches(await request('/quinielas/'+item.id+'/matches'))}
+ async function open(item,keepRows=false){if(!keepRows){setRows([]);setCreated(null);setCreateUnknown(false);setMatches([])}setEditing(null);setDeleting(null);setSelected(item);setMatchSport(item.sport==='mixed'?'mixed':sportChoice(item.sport));setBatchOther(item.sport?.startsWith('other:')?item.sport.slice(6):'');setMatches(await request('/quinielas/'+item.id+'/matches'))}
  function show(next){if(rows.some(r=>r.home||r.away||r.league)&&!window.confirm('Hay encuentros en preparación. ¿Salir de este formulario? Los que ya se guardaron se conservarán.'))return;setRows([]);setCreated(null);setCreateUnknown(false);setMode(next);setSelected(null);setEditing(null);setDeleting(null);action(loadMine)}
  function values(form){const data=Object.fromEntries(new FormData(form));if(data.sport==='other')data.sport='other:'+String(data.other_sport||'').trim();delete data.other_sport;return data}
  const label=(text,control,key)=>R('label',{key},R('span',null,text),control);
@@ -94,6 +94,25 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
  if(!token||!enabled)return null;
  const allowed=benefits?.create_quinielas===true;
  const link=item=>'/quinielas/q/'+encodeURIComponent(item.slug);
+ function management(){return selected&&R('section',{className:'cc-detail cc-inline-management',id:'cc-manage-'+selected.id,'aria-label':'Gestionar '+selected.name,key:'manage-'+selected.id},
+     R('h3',null,selected.name),R('p',null,'Tipo de quiniela: '+sportLabel(selected.sport)),R('p',null,'Código para invitar: ',R('strong',null,selected.code)),R('a',{href:link(selected)},'Abrir para participar'),
+     R('h4',null,'Encuentros y resultados'),!matches.length&&R('p',null,'Todavía no hay encuentros.'),
+     ...matches.map(item=>R('section',{key:item.id,className:'cc-match'},R('h4',null,item.raw_match),R('p',{className:'cc-help'},sportLabel(item.sport)+' · '+item.match_date+' · '+item.match_time+' · '+item.league),
+      allowed&&R('form',{className:'cc-score-form',onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget);action(async()=>{await request('/quinielas/'+selected.id+'/results',{match_id:item.id,home_goals:Number(data.home_goals),away_goals:Number(data.away_goals)});const own=await loadMine();await open(own.find(q=>q.id===selected.id)||selected,true);setMessage('Resultado guardado.')})}},
+       label('Marcador local',input('home_goals',{type:'number',min:0,step:1,required:true,defaultValue:item.home_goals??'',disabled:busy})),label('Marcador visitante',input('away_goals',{type:'number',min:0,step:1,required:true,defaultValue:item.away_goals??'',disabled:busy})),R('button',{type:'submit',disabled:busy},'Guardar resultado')
+      )
+     )),
+     allowed&&R('section',{className:'cc-builder'},
+      R('h4',null,'Agregar encuentros'),
+      R('div',{className:'cc-batch-sport'},sportFields(matchSport,setMatchSport,{mixed:true,prefix:'batch',customChange:e=>setBatchOther(e.target.value),initial:selected.sport?.startsWith('other:')?selected.sport.slice(6):''})),
+      editor(matchSport,'manage'),
+      rows.length>0&&R('button',{type:'button',className:'cc-primary',disabled:busy||rows.every(r=>r.saved)||rows.some(r=>r.uncertain),onClick:()=>action(async()=>{const sport=batchSport();const pending=rows.filter(r=>!r.saved);pending.forEach(r=>payload(r,sport));if(!confirmMixed(selected,pending,sport))return;await saveRows(selected,pending,sport);await refreshSelected(selected);setMessage('Encuentros guardados.');})},'Agregar todos los pendientes')
+     ),
+     allowed&&R('details',null,R('summary',null,'Complemento de marcas propias'),R('p',{className:'cc-help'},'Requiere una activación comercial vigente. La publicidad base pertenece a ProHeat.'),R('form',{onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget);action(async()=>{await request('/quinielas/'+selected.id+'/branding',data,'PUT');setMessage('Marca guardada.')})}},
+      label('Imagen HTTPS (PNG/JPG/WebP)',input('banner_media_url',{type:'url',required:true,disabled:busy})),label('Enlace HTTPS',input('banner_media_link',{type:'url',disabled:busy})),label('Texto',input('banner_media_text',{maxLength:100,disabled:busy})),R('button',{type:'submit',disabled:busy},'Guardar marca')
+     ))
+    );}
+
  return R('section',{className:'card community-creator'},
   R('nav',{className:'cc-actions','aria-label':'Tus quinielas'},
    R('button',{type:'button',disabled:busy,'aria-expanded':mode==='create',onClick:()=>show('create')},'Crear quiniela'),
@@ -132,9 +151,10 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
      R('div',null,R('h3',null,item.name),R('p',{className:'cc-help'},sportLabel(item.sport)+' · '+(item.match_count??0)+' encuentros · '+(item.pick_count??0)+' pronósticos'),R('a',{href:link(item)},'Abrir para participar')),
      R('div',{className:'cc-item-actions'},
       R('button',{type:'button',disabled:busy||item.can_manage===false,onClick:()=>{setSelected(null);setDeleting(null);setEditing(item);setEditSport(sportChoice(item.sport));setMessage('')}},'Editar'),
-      R('button',{type:'button',disabled:busy||item.can_manage===false,onClick:()=>action(()=>open(item))},'Gestionar'),
+      R('button',{type:'button',disabled:busy||item.can_manage===false,'aria-expanded':selected?.id===item.id,'aria-controls':selected?.id===item.id?'cc-manage-'+item.id:undefined,onClick:()=>action(()=>open(item))},'Gestionar'),
       R('button',{type:'button',className:'cc-danger',disabled:busy||item.can_manage===false,onClick:()=>{setSelected(null);setEditing(null);setDeleting(item);setMessage('')}},'Eliminar')
-     ),item.can_manage===false&&R('p',{className:'cc-help'},'Esta quiniela está suspendida o archivada y no admite cambios del organizador.')
+     ),item.can_manage===false&&R('p',{className:'cc-help'},'Esta quiniela está suspendida o archivada y no admite cambios del organizador.'),
+     selected?.id===item.id&&management()
     ))),
     editing&&R('section',{className:'cc-detail',key:'edit-'+editing.id},
      R('h3',null,'Editar quiniela'),
@@ -151,24 +171,7 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
      R('p',null,'Se eliminarán la quiniela, sus '+(deleting.match_count??0)+' encuentros, '+(deleting.pick_count??0)+' pronósticos y '+(deleting.result_count??0)+' resultados. Esta acción no se puede deshacer.'),
      R('div',{className:'cc-item-actions'},R('button',{type:'button',className:'cc-danger',disabled:busy,onClick:()=>action(async()=>{await request('/quinielas/'+deleting.id,{confirm:true,name:deleting.name,match_count:deleting.match_count??0,pick_count:deleting.pick_count??0,result_count:deleting.result_count??0},'DELETE');setItems(current=>current.filter(item=>item.id!==deleting.id));setDeleting(null);setMessage('Quiniela eliminada.')})},'Confirmar eliminación'),R('button',{type:'button',disabled:busy,onClick:()=>setDeleting(null)},'Cancelar'))
     ),
-    selected&&R('section',{className:'cc-detail',key:'manage-'+selected.id},
-     R('h3',null,selected.name),R('p',null,'Tipo de quiniela: '+sportLabel(selected.sport)),R('p',null,'Código para invitar: ',R('strong',null,selected.code)),R('a',{href:link(selected)},'Abrir para participar'),
-     allowed&&R('section',{className:'cc-builder'},
-      R('h4',null,'Agregar encuentros'),
-      R('div',{className:'cc-batch-sport'},sportFields(matchSport,setMatchSport,{mixed:true,prefix:'batch',customChange:e=>setBatchOther(e.target.value),initial:selected.sport?.startsWith('other:')?selected.sport.slice(6):''})),
-      editor(matchSport,'manage'),
-      rows.length>0&&R('button',{type:'button',className:'cc-primary',disabled:busy||rows.every(r=>r.saved)||rows.some(r=>r.uncertain),onClick:()=>action(async()=>{const sport=batchSport();const pending=rows.filter(r=>!r.saved);pending.forEach(r=>payload(r,sport));if(!confirmMixed(selected,pending,sport))return;await saveRows(selected,pending,sport);await refreshSelected(selected);setMessage('Encuentros guardados.');})},'Agregar todos los pendientes')
-     ),
-     R('h4',null,'Encuentros y resultados'),!matches.length&&R('p',null,'Todavía no hay encuentros.'),
-     ...matches.map(item=>R('section',{key:item.id,className:'cc-match'},R('h4',null,item.raw_match),R('p',{className:'cc-help'},sportLabel(item.sport)+' · '+item.match_date+' · '+item.match_time+' · '+item.league),
-      allowed&&R('form',{className:'cc-score-form',onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget);action(async()=>{await request('/quinielas/'+selected.id+'/results',{match_id:item.id,home_goals:Number(data.home_goals),away_goals:Number(data.away_goals)});const own=await loadMine();await open(own.find(q=>q.id===selected.id)||selected,true);setMessage('Resultado guardado.')})}},
-       label('Marcador local',input('home_goals',{type:'number',min:0,step:1,required:true,defaultValue:item.home_goals??'',disabled:busy})),label('Marcador visitante',input('away_goals',{type:'number',min:0,step:1,required:true,defaultValue:item.away_goals??'',disabled:busy})),R('button',{type:'submit',disabled:busy},'Guardar resultado')
-      )
-     )),
-     allowed&&R('details',null,R('summary',null,'Complemento de marcas propias'),R('p',{className:'cc-help'},'Requiere una activación comercial vigente. La publicidad base pertenece a ProHeat.'),R('form',{onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget);action(async()=>{await request('/quinielas/'+selected.id+'/branding',data,'PUT');setMessage('Marca guardada.')})}},
-      label('Imagen HTTPS (PNG/JPG/WebP)',input('banner_media_url',{type:'url',required:true,disabled:busy})),label('Enlace HTTPS',input('banner_media_link',{type:'url',disabled:busy})),label('Texto',input('banner_media_text',{maxLength:100,disabled:busy})),R('button',{type:'submit',disabled:busy},'Guardar marca')
-     ))
-    )
+
    )
   )
  );
