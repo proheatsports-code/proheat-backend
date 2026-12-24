@@ -179,3 +179,22 @@ body.ph-quinielas-theme .community-creator .cc-inline-management{grid-column:1/-
 body.ph-quinielas-theme .community-creator .cc-list-item:has(>.cc-inline-management){border-color:#d79431}
 body.ph-quinielas-theme .community-creator .cc-item-actions>button[aria-expanded=true]{border-color:#ffb52b;background:#49320f;color:#ffe4a9}
 body.ph-quinielas-theme .community-creator .cc-inline-management .cc-builder{border-top:1px solid #65471f;margin-top:22px;padding-top:16px}
+/* ph-creator-logos-v1 */
+body.ph-quinielas-theme .community-creator .cc-inline-management{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box;margin-top:4px;padding-top:16px}
+body.ph-quinielas-theme .community-creator .cc-item-actions>button[aria-expanded=true]{border-color:#ffb52b;background:#49320f;color:#ffe4a9}
+body.ph-quinielas-theme .community-creator .cc-inline-management .cc-builder{border-top:1px solid #65471f;margin-top:22px;padding-top:16px}
+body.ph-quinielas-theme .community-creator .cc-team-logos{margin:12px 0;padding:12px;border:1px solid #63502e;border-radius:10px;background:#14191b}
+body.ph-quinielas-theme .community-creator .cc-team-logos>summary{cursor:pointer;color:#ffd18a;font-weight:600;min-height:32px;line-height:1.5}
+body.ph-quinielas-theme .community-creator .cc-logo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+body.ph-quinielas-theme .community-creator .cc-logo-upload{min-width:0;border:1px solid #504326;border-radius:10px;padding:12px}
+body.ph-quinielas-theme .community-creator .cc-logo-upload h5{font-size:16px;line-height:1.5;margin:0 0 12px;overflow-wrap:anywhere}
+body.ph-quinielas-theme .community-creator .cc-logo-upload label{margin:12px 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+body.ph-quinielas-theme .community-creator .cc-logo-upload input[type=file]{max-width:100%;width:100%;box-sizing:border-box;font-size:14px;padding:10px 4px}
+body.ph-quinielas-theme .community-creator .cc-logo-upload input[type=range]{width:100%;min-height:44px}
+body.ph-quinielas-theme .community-creator .cc-logo-upload button{display:block;min-height:46px;margin:10px 0;width:100%;white-space:normal;font-size:14px}
+body.ph-quinielas-theme .community-creator .cc-logo-paste{width:100%;box-sizing:border-box;resize:vertical;padding:16px 10px;line-height:1.5;font-size:14px;border:1px dashed #a17734;border-radius:8px;color:#e4d4b3;text-align:center;cursor:text;overflow-wrap:anywhere}
+body.ph-quinielas-theme .community-creator .cc-logo-paste:focus{outline:2px solid #ffb52b;outline-offset:2px}
+body.ph-quinielas-theme .community-creator .cc-logo-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+body.ph-quinielas-theme .community-creator .cc-logo-previews figure{margin:0;min-width:0;text-align:center;font-size:13px;color:#ddd}
+body.ph-quinielas-theme .community-creator .cc-logo-preview,body.ph-quinielas-theme .community-creator .cc-logo-existing{display:block;width:100%;max-width:150px;aspect-ratio:1;object-fit:contain;margin:0 auto 6px;border:1px solid #736450;border-radius:8px;background-color:#d8d8d8;background-image:conic-gradient(#fff 25%,#ddd 0 50%,#fff 0 75%,#ddd 0);background-size:16px 16px}
+@media(max-width:650px){body.ph-quinielas-theme .community-creator .cc-logo-pair{grid-template-columns:minmax(0,1fr)}body.ph-quinielas-theme .community-creator .cc-logo-upload{padding:12px 10px}}
