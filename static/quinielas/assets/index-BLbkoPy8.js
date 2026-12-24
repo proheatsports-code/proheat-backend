@@ -1,26 +1,94 @@
 var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=Object.getOwnPropertyNames,i=Object.getPrototypeOf,a=Object.prototype.hasOwnProperty,o=(e,t)=>()=>(t||(e((t={exports:{}}).exports,t),e=null),t.exports),s=(e,i,o,s)=>{if(i&&typeof i==`object`||typeof i==`function`)for(var c=r(i),l=0,u=c.length,d;l<u;l++)d=c[l],!a.call(e,d)&&d!==o&&t(e,d,{get:(e=>i[e]).bind(null,d),enumerable:!(s=n(i,d))||s.enumerable});return e},c=(n,r,a)=>(a=n==null?{}:e(i(n)),s(r||!n||!n.__esModule?t(a,`default`,{value:n,enumerable:!0}):a,n));(function(){let e=document.createElement(`link`).relList;if(e&&e.supports&&e.supports(`modulepreload`))return;for(let e of document.querySelectorAll(`link[rel="modulepreload"]`))n(e);new MutationObserver(e=>{for(let t of e)if(t.type===`childList`)for(let e of t.addedNodes)e.tagName===`LINK`&&e.rel===`modulepreload`&&n(e)}).observe(document,{childList:!0,subtree:!0});function t(e){let t={};return e.integrity&&(t.integrity=e.integrity),e.referrerPolicy&&(t.referrerPolicy=e.referrerPolicy),e.crossOrigin===`use-credentials`?t.credentials=`include`:e.crossOrigin===`anonymous`?t.credentials=`omit`:t.credentials=`same-origin`,t}function n(e){if(e.ep)return;e.ep=!0;let n=t(e);fetch(e.href,n)}})();var l=o((e=>{var t=Symbol.for(`react.transitional.element`),n=Symbol.for(`react.portal`),r=Symbol.for(`react.fragment`),i=Symbol.for(`react.strict_mode`),a=Symbol.for(`react.profiler`),o=Symbol.for(`react.consumer`),s=Symbol.for(`react.context`),c=Symbol.for(`react.forward_ref`),l=Symbol.for(`react.suspense`),u=Symbol.for(`react.memo`),d=Symbol.for(`react.lazy`),f=Symbol.for(`react.activity`),p=Symbol.iterator;function m(e){return typeof e!=`object`||!e?null:(e=p&&e[p]||e[`@@iterator`],typeof e==`function`?e:null)}var h={isMounted:function(){return!1},enqueueForceUpdate:function(){},enqueueReplaceState:function(){},enqueueSetState:function(){}},g=Object.assign,_={};function v(e,t,n){this.props=e,this.context=t,this.refs=_,this.updater=n||h}v.prototype.isReactComponent={},v.prototype.setState=function(e,t){if(typeof e!=`object`&&typeof e!=`function`&&e!=null)throw Error(`takes an object of state variables to update or a function which returns an object of state variables.`);this.updater.enqueueSetState(this,e,t,`setState`)},v.prototype.forceUpdate=function(e){this.updater.enqueueForceUpdate(this,e,`forceUpdate`)};function y(){}y.prototype=v.prototype;function b(e,t,n){this.props=e,this.context=t,this.refs=_,this.updater=n||h}var x=b.prototype=new y;x.constructor=b,g(x,v.prototype),x.isPureReactComponent=!0;var S=Array.isArray;function C(){}var w={H:null,A:null,T:null,S:null},T=Object.prototype.hasOwnProperty;function E(e,n,r){var i=r.ref;return{$$typeof:t,type:e,key:n,ref:i===void 0?null:i,props:r}}function D(e,t){return E(e.type,t,e.props)}function O(e){return typeof e==`object`&&!!e&&e.$$typeof===t}function k(e){var t={"=":`=0`,":":`=2`};return`$`+e.replace(/[=:]/g,function(e){return t[e]})}var A=/\/+/g;function j(e,t){return typeof e==`object`&&e&&e.key!=null?k(``+e.key):t.toString(36)}function M(e){switch(e.status){case`fulfilled`:return e.value;case`rejected`:throw e.reason;default:switch(typeof e.status==`string`?e.then(C,C):(e.status=`pending`,e.then(function(t){e.status===`pending`&&(e.status=`fulfilled`,e.value=t)},function(t){e.status===`pending`&&(e.status=`rejected`,e.reason=t)})),e.status){case`fulfilled`:return e.value;case`rejected`:throw e.reason}}throw e}function N(e,r,i,a,o){var s=typeof e;(s===`undefined`||s===`boolean`)&&(e=null);var c=!1;if(e===null)c=!0;else switch(s){case`bigint`:case`string`:case`number`:c=!0;break;case`object`:switch(e.$$typeof){case t:case n:c=!0;break;case d:return c=e._init,N(c(e._payload),r,i,a,o)}}if(c)return o=o(e),c=a===``?`.`+j(e,0):a,S(o)?(i=``,c!=null&&(i=c.replace(A,`$&/`)+`/`),N(o,r,i,``,function(e){return e})):o!=null&&(O(o)&&(o=D(o,i+(o.key==null||e&&e.key===o.key?``:(``+o.key).replace(A,`$&/`)+`/`)+c)),r.push(o)),1;c=0;var l=a===``?`.`:a+`:`;if(S(e))for(var u=0;u<e.length;u++)a=e[u],s=l+j(a,u),c+=N(a,r,i,s,o);else if(u=m(e),typeof u==`function`)for(e=u.call(e),u=0;!(a=e.next()).done;)a=a.value,s=l+j(a,u++),c+=N(a,r,i,s,o);else if(s===`object`){if(typeof e.then==`function`)return N(M(e),r,i,a,o);throw r=String(e),Error(`Objects are not valid as a React child (found: `+(r===`[object Object]`?`object with keys {`+Object.keys(e).join(`, `)+`}`:r)+`). If you meant to render a collection of children, use an array instead.`)}return c}function P(e,t,n){if(e==null)return e;var r=[],i=0;return N(e,r,``,``,function(e){return t.call(n,e,i++)}),r}function F(e){if(e._status===-1){var t=e._result;t=t(),t.then(function(t){(e._status===0||e._status===-1)&&(e._status=1,e._result=t)},function(t){(e._status===0||e._status===-1)&&(e._status=2,e._result=t)}),e._status===-1&&(e._status=0,e._result=t)}if(e._status===1)return e._result.default;throw e._result}var I=typeof reportError==`function`?reportError:function(e){if(typeof window==`object`&&typeof window.ErrorEvent==`function`){var t=new window.ErrorEvent(`error`,{bubbles:!0,cancelable:!0,message:typeof e==`object`&&e&&typeof e.message==`string`?String(e.message):String(e),error:e});if(!window.dispatchEvent(t))return}else if(typeof process==`object`&&typeof process.emit==`function`){process.emit(`uncaughtException`,e);return}console.error(e)},L={map:P,forEach:function(e,t,n){P(e,function(){t.apply(this,arguments)},n)},count:function(e){var t=0;return P(e,function(){t++}),t},toArray:function(e){return P(e,function(e){return e})||[]},only:function(e){if(!O(e))throw Error(`React.Children.only expected to receive a single React element child.`);return e}};e.Activity=f,e.Children=L,e.Component=v,e.Fragment=r,e.Profiler=a,e.PureComponent=b,e.StrictMode=i,e.Suspense=l,e.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE=w,e.__COMPILER_RUNTIME={__proto__:null,c:function(e){return w.H.useMemoCache(e)}},e.cache=function(e){return function(){return e.apply(null,arguments)}},e.cacheSignal=function(){return null},e.cloneElement=function(e,t,n){if(e==null)throw Error(`The argument must be a React element, but you passed `+e+`.`);var r=g({},e.props),i=e.key;if(t!=null)for(a in t.key!==void 0&&(i=``+t.key),t)!T.call(t,a)||a===`key`||a===`__self`||a===`__source`||a===`ref`&&t.ref===void 0||(r[a]=t[a]);var a=arguments.length-2;if(a===1)r.children=n;else if(1<a){for(var o=Array(a),s=0;s<a;s++)o[s]=arguments[s+2];r.children=o}return E(e.type,i,r)},e.createContext=function(e){return e={$$typeof:s,_currentValue:e,_currentValue2:e,_threadCount:0,Provider:null,Consumer:null},e.Provider=e,e.Consumer={$$typeof:o,_context:e},e},e.createElement=function(e,t,n){var r,i={},a=null;if(t!=null)for(r in t.key!==void 0&&(a=``+t.key),t)T.call(t,r)&&r!==`key`&&r!==`__self`&&r!==`__source`&&(i[r]=t[r]);var o=arguments.length-2;if(o===1)i.children=n;else if(1<o){for(var s=Array(o),c=0;c<o;c++)s[c]=arguments[c+2];i.children=s}if(e&&e.defaultProps)for(r in o=e.defaultProps,o)i[r]===void 0&&(i[r]=o[r]);return E(e,a,i)},e.createRef=function(){return{current:null}},e.forwardRef=function(e){return{$$typeof:c,render:e}},e.isValidElement=O,e.lazy=function(e){return{$$typeof:d,_payload:{_status:-1,_result:e},_init:F}},e.memo=function(e,t){return{$$typeof:u,type:e,compare:t===void 0?null:t}},e.startTransition=function(e){var t=w.T,n={};w.T=n;try{var r=e(),i=w.S;i!==null&&i(n,r),typeof r==`object`&&r&&typeof r.then==`function`&&r.then(C,I)}catch(e){I(e)}finally{t!==null&&n.types!==null&&(t.types=n.types),w.T=t}},e.unstable_useCacheRefresh=function(){return w.H.useCacheRefresh()},e.use=function(e){return w.H.use(e)},e.useActionState=function(e,t,n){return w.H.useActionState(e,t,n)},e.useCallback=function(e,t){return w.H.useCallback(e,t)},e.useContext=function(e){return w.H.useContext(e)},e.useDebugValue=function(){},e.useDeferredValue=function(e,t){return w.H.useDeferredValue(e,t)},e.useEffect=function(e,t){return w.H.useEffect(e,t)},e.useEffectEvent=function(e){return w.H.useEffectEvent(e)},e.useId=function(){return w.H.useId()},e.useImperativeHandle=function(e,t,n){return w.H.useImperativeHandle(e,t,n)},e.useInsertionEffect=function(e,t){return w.H.useInsertionEffect(e,t)},e.useLayoutEffect=function(e,t){return w.H.useLayoutEffect(e,t)},e.useMemo=function(e,t){return w.H.useMemo(e,t)},e.useOptimistic=function(e,t){return w.H.useOptimistic(e,t)},e.useReducer=function(e,t,n){return w.H.useReducer(e,t,n)},e.useRef=function(e){return w.H.useRef(e)},e.useState=function(e){return w.H.useState(e)},e.useSyncExternalStore=function(e,t,n){return w.H.useSyncExternalStore(e,t,n)},e.useTransition=function(){return w.H.useTransition()},e.version=`19.2.7`})),u=o(((e,t)=>{t.exports=l()})),d=o((e=>{var t=Symbol.for(`react.transitional.element`),n=Symbol.for(`react.fragment`);function r(e,n,r){var i=null;if(r!==void 0&&(i=``+r),n.key!==void 0&&(i=``+n.key),`key`in n)for(var a in r={},n)a!==`key`&&(r[a]=n[a]);else r=n;return n=r.ref,{$$typeof:t,type:e,key:i,ref:n===void 0?null:n,props:r}}e.Fragment=n,e.jsx=r,e.jsxs=r})),f=o(((e,t)=>{t.exports=d()})),p=c(u()),m=f(),h=[[`football`,`Fútbol`],[`american_football`,`Fútbol americano`],[`basketball`,`Básquetbol`],[`baseball`,`Béisbol`],[`hockey`,`Hockey`],[`boxing`,`Boxeo`]],g=(0,p.createContext)(`football`);function _(e=`football`){if(!e)return`football`;let t=String(e);return t.startsWith(`other:`)?`other:`+t.slice(6).normalize(`NFKD`).replace(/[\u0300-\u036f]/g,``).toLowerCase().replace(/[^a-z0-9]+/g,`-`).replace(/^-|-$/g,``):t}function v({sport:e=`football`,children:t}){return(0,m.jsx)(g.Provider,{value:_(e),children:t})}function y(e){return h.find(([t])=>t===e)?.[1]||(e===`mixed`?`Mixta`:e?.startsWith(`other:`)?e.slice(6).replace(/-/g,` `):``)}function b({api,token}){
  const R=p.createElement;
  const [enabled,setEnabled]=p.useState(false),[mode,setMode]=p.useState(null),[items,setItems]=p.useState([]),[benefits,setBenefits]=p.useState(null),[message,setMessage]=p.useState(''),[busy,setBusy]=p.useState(false),[selected,setSelected]=p.useState(null),[matches,setMatches]=p.useState([]),[editing,setEditing]=p.useState(null),[deleting,setDeleting]=p.useState(null),[createSport,setCreateSport]=p.useState('football'),[matchSport,setMatchSport]=p.useState('football'),[editSport,setEditSport]=p.useState('football');
+ const [batchOther,setBatchOther]=p.useState('');
+ const [rows,setRows]=p.useState([]),[count,setCount]=p.useState(2),[created,setCreated]=p.useState(null),[createUnknown,setCreateUnknown]=p.useState(false);
+ const sequence=p.useRef(0),saving=p.useRef(false);
  p.useEffect(()=>{const controller=new AbortController();fetch(api+'/community-creator/config',{signal:controller.signal,cache:'no-store'}).then(r=>r.ok?r.json():{}).then(d=>setEnabled(d.enabled===true)).catch(()=>{});return()=>controller.abort()},[api]);
  const sportLabel=code=>code==='mixed'?'Mixta · varios deportes':h.find(([id])=>id===code)?.[1]||code?.replace('other:','')||'Sin definir';
  const normalize=code=>code?.startsWith('other:')?'other:'+code.slice(6).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):code;
  const sportChoice=code=>code?.startsWith('other:')?'other':code||'football';
  async function request(path,data,method=data?'POST':'GET'){
-  const response=await fetch(api+'/community-creator'+path,{method,headers:{Authorization:'Bearer '+token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store'});
-  const value=await response.json();if(!response.ok)throw Error(typeof value.detail==='string'?value.detail:value.detail?.message||'No se pudo guardar. Revisa los datos y vuelve a intentarlo.');return value;
+  let response;try{response=await fetch(api+'/community-creator'+path,{method,headers:{Authorization:'Bearer '+token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store'});}catch(e){throw Object.assign(Error('No se pudo confirmar la respuesta del servidor.'),{uncertain:true})}
+  let value;try{value=await response.json()}catch(e){throw Object.assign(Error('El servidor no devolvió una respuesta válida.'),{uncertain:response.ok||response.status>=500})}
+  if(!response.ok)throw Object.assign(Error(typeof value.detail==='string'?value.detail:value.detail?.message||'No se pudo guardar. Revisa los datos y vuelve a intentarlo.'),{uncertain:response.status>=500});return value;
  }
- async function action(fn){if(busy)return;setBusy(true);setMessage('');try{await fn()}catch(e){setMessage(e.message)}finally{setBusy(false)}}
+ async function action(fn){if(saving.current)return;saving.current=true;setBusy(true);setMessage('');try{await fn()}catch(e){setMessage(e.message)}finally{saving.current=false;setBusy(false)}}
  async function loadMine(){const own=await request('/quinielas');setItems(own);try{setBenefits(await request('/me'))}catch(e){setBenefits(null);setMessage(e.message)}return own}
- async function open(item){setEditing(null);setDeleting(null);setSelected(item);setMatchSport(item.sport==='mixed'?'football':sportChoice(item.sport));setMatches(await request('/quinielas/'+item.id+'/matches'))}
- function show(next){setMode(next);setSelected(null);setEditing(null);setDeleting(null);action(loadMine)}
+ async function open(item,keepRows=false){if(!keepRows){setRows([]);setCreated(null);setCreateUnknown(false)}setEditing(null);setDeleting(null);setSelected(item);setMatchSport(item.sport==='mixed'?'mixed':sportChoice(item.sport));setBatchOther(item.sport?.startsWith('other:')?item.sport.slice(6):'');setMatches(await request('/quinielas/'+item.id+'/matches'))}
+ function show(next){if(rows.some(r=>r.home||r.away||r.league)&&!window.confirm('Hay encuentros en preparación. ¿Salir de este formulario? Los que ya se guardaron se conservarán.'))return;setRows([]);setCreated(null);setCreateUnknown(false);setMode(next);setSelected(null);setEditing(null);setDeleting(null);action(loadMine)}
  function values(form){const data=Object.fromEntries(new FormData(form));if(data.sport==='other')data.sport='other:'+String(data.other_sport||'').trim();delete data.other_sport;return data}
  const label=(text,control,key)=>R('label',{key},R('span',null,text),control);
  const input=(name,props={})=>R('input',{name,...props});
- function sportFields(value,onChange,{mixed=false,initial='',prefix=''}={}){
+ function sportFields(value,onChange,{mixed=false,initial='',prefix='',customChange=null}={}){
   return R(p.Fragment,null,
    label(mixed?'Deporte o tipo de quiniela':'Deporte del encuentro',R('select',{name:'sport',value,onChange:e=>onChange(e.target.value),disabled:busy},...h.map(([id,name])=>R('option',{key:id,value:id},name)),mixed&&R('option',{value:'mixed'},'Mixta · varios deportes'),R('option',{value:'other'},'Otro · escribir deporte'))),
-   value==='other'&&label('Nombre del otro deporte',input('other_sport',{key:prefix+'-other',defaultValue:initial,required:true,minLength:2,maxLength:60,placeholder:'Ej. Tenis o voleibol',disabled:busy})),
+   value==='other'&&label('Nombre del otro deporte',input('other_sport',{key:prefix+'-other',defaultValue:initial,onChange:customChange,required:true,minLength:2,maxLength:60,placeholder:'Ej. Tenis o voleibol',disabled:busy})),
    mixed&&R('p',{className:'cc-help'},'Mixta combina encuentros de distintos deportes. Cada encuentro conserva su deporte.')
+  );
+ }
+ const updateRow=(id,change)=>setRows(current=>current.map(r=>r.id===id?{...r,...change}:r));
+ const newRow=()=>({id:++sequence.current,date:'',time:'',league:'',home:'',away:'',sport:'football',other:'',saved:false,error:'',uncertain:false});
+ const batchSport=()=>matchSport==='other'?'other:'+batchOther.trim():matchSport;
+ function payload(row,container){
+  const invalid=message=>{updateRow(row.id,{error:message});throw Error(message)};
+  const sport=container==='mixed'?(row.sport==='other'?'other:'+row.other.trim():row.sport):container;
+  if(!row.date||!row.time||!row.league.trim()||!row.home.trim()||!row.away.trim())invalid('Completa fecha, hora, liga y ambos participantes del encuentro '+(rows.indexOf(row)+1)+'.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(row.date)||!/^\d{2}:\d{2}$/.test(row.time))invalid('Revisa la fecha y hora del encuentro.');
+  if(row.league.trim().length>120||row.home.trim().length>95||row.away.trim().length>95)invalid('Revisa la longitud de la liga y los participantes.');
+  if(sport.length>66)invalid('El nombre del deporte es demasiado largo.');
+  if(sport==='mixed'||(sport.startsWith('other:')&&sport.slice(6).trim().length<2))invalid('Escribe el deporte concreto del encuentro.');
+  return {match_date:row.date,match_time:row.time,league:row.league.trim(),partido:row.home.trim()+' vs '+row.away.trim(),sport};
+ }
+ function resizeRows(){
+  const n=Number(count);if(!Number.isInteger(n)||n<1||n>30){setMessage('Elige entre 1 y 30 encuentros por bloque.');return}
+  if(n<rows.length&&rows.slice(n).some(r=>r.saved||r.uncertain)){setMessage('No puedes quitar del bloque un encuentro guardado o pendiente de confirmar.');return}
+  if(n<rows.length&&rows.slice(n).some(r=>r.home||r.away||r.league||r.date||r.time)&&!window.confirm('Se quitarán las últimas casillas y sus datos sin guardar. ¿Continuar?'))return;
+  setRows(current=>n<=current.length?current.slice(0,n):[...current,...Array.from({length:n-current.length},newRow)]);setMessage('');
+ }
+ function confirmMixed(target,pending,sport){
+  return target.sport==='mixed'||!pending.some(r=>normalize(payload(r,sport).sport)!==normalize(target.sport))||window.confirm('Estos encuentros son de otro deporte. La quiniela pasará a Mixta y conservará sus encuentros y pronósticos. ¿Continuar?');
+ }
+ async function refreshSelected(target){const own=await loadMine();const current=own.find(q=>q.id===target.id)||target;setSelected(current);setMatches(await request('/quinielas/'+target.id+'/matches'))}
+ async function saveRows(target,pending,sport){
+  for(const row of pending){
+   let base;try{base=await request('/quinielas/'+target.id+'/matches')}catch(e){throw Error('No se pudo consultar la lista de encuentros. Los guardados se conservan; los pendientes no se enviaron.')}
+   if(row.saved)continue;
+   if(row.uncertain)throw Error('Verifica el encuentro pendiente antes de continuar.');
+   const data=payload(row,sport),prior=base.map(m=>m.id);
+   updateRow(row.id,{error:''});
+   try{const result=await request('/quinielas/'+target.id+'/matches'+(target.sport!=='mixed'&&normalize(data.sport)!==normalize(target.sport)?'?allow_mixed=true':''),data);updateRow(row.id,{saved:true,serverId:result.id,savedSport:data.sport});base.push({id:result.id});}
+   catch(e){updateRow(row.id,{error:e.message,uncertain:!!e.uncertain,attempt:e.uncertain?{data,prior,qid:target.id}:null});throw Error('Se detuvo el bloque: '+e.message+' Los encuentros guardados se conservan.')}
+  }
+ }
+ async function verifyRow(row){
+  const a=row.attempt;if(!a)return;
+  const current=await request('/quinielas/'+a.qid+'/matches');
+  const found=current.filter(m=>!a.prior.includes(m.id)&&m.raw_match===a.data.partido&&m.match_date===a.data.match_date&&String(m.match_time).slice(0,5)===a.data.match_time&&m.league===a.data.league&&normalize(m.sport)===normalize(a.data.sport));
+  if(found.length===1){updateRow(row.id,{saved:true,uncertain:false,error:'',serverId:found[0].id});setMessage('Guardado confirmado. No se volverá a enviar este encuentro.');if(selected)await refreshSelected(selected)}
+  else setMessage('No se pudo identificar un guardado único. Revisa la lista de encuentros antes de preparar otro bloque; no se reenviará automáticamente.');
+ }
+ function editor(container,context){
+  const mixed=container==='mixed',disabled=busy||createUnknown;
+  const field=(row,key,title,type='text',extra={})=>label(title,R('input',{type,value:row[key],onChange:e=>updateRow(row.id,{[key]:e.target.value,error:''}),disabled:disabled||row.saved||row.uncertain,required:true,...extra}));
+  return R('div',{className:'cc-encounter-editor'},
+   R('div',{className:'cc-count-bar'},label('Número de encuentros',R('input',{type:'number',min:1,max:30,step:1,value:count,disabled,onChange:e=>setCount(e.target.value)})),R('button',{type:'button',disabled,onClick:resizeRows},rows.length?'Actualizar casillas':'Crear casillas')),
+   R('p',{className:'cc-help'},mixed?'Mixta: elige el deporte en cada encuentro.':'Todos los encuentros usarán el deporte elegido. Puedes combinar ligas del mismo deporte.'),
+   rows.length>0&&R('p',{className:'cc-progress','aria-live':'polite'},rows.filter(r=>r.saved).length+' guardados · '+rows.filter(r=>!r.saved).length+' pendientes'),
+   R('div',{className:'cc-draft-list'},...rows.map((row,index)=>R('article',{key:row.id,className:'cc-draft-card'+(row.saved?' cc-saved':'')},
+    R('div',{className:'cc-draft-heading'},R('h4',null,'Encuentro '+(index+1)),R('span',{className:'cc-status'},row.saved?'✓ Guardado':row.uncertain?'Por confirmar':'Por completar')),
+    row.saved&&R('p',{className:'cc-help'},sportLabel(row.savedSport||container)),
+    R('div',{className:'cc-draft-grid'+(mixed?' cc-mixed':'')},
+     field(row,'date','Fecha','date'),field(row,'time','Hora · CDMX','time'),
+     mixed&&label('Deporte',R('select',{value:row.sport,disabled:disabled||row.saved||row.uncertain,onChange:e=>updateRow(row.id,{sport:e.target.value})},...h.map(([id,name])=>R('option',{key:id,value:id},name)),R('option',{value:'other'},'Otro'))),
+     mixed&&row.sport==='other'&&field(row,'other','Nombre del deporte','text',{minLength:2,maxLength:60}),
+     field(row,'league','Liga o competencia','text',{maxLength:120,placeholder:'Ej. Liga MX'}),
+     R('div',{className:'cc-versus'},field(row,'home','Local / participante 1','text',{maxLength:95,placeholder:'Ej. América'}),R('span',{'aria-hidden':true},'vs'),field(row,'away','Visitante / participante 2','text',{maxLength:95,placeholder:'Ej. Chivas'}))
+    ),
+    row.error&&R('p',{role:'alert',className:'cc-feedback'},row.error),
+    row.uncertain&&R('button',{type:'button',disabled:busy,onClick:()=>action(()=>verifyRow(row))},'Verificar guardado'),
+    context==='manage'&&!row.saved&&!row.uncertain&&R('button',{type:'button',disabled,className:'cc-add-one',onClick:()=>action(async()=>{const sport=batchSport();payload(row,sport);if(!confirmMixed(selected,[row],sport))return;await saveRows(selected,[row],sport);await refreshSelected(selected);setMessage('Encuentro agregado.');})},'Agregar encuentro '+(index+1))
+   )))
   );
  }
  if(!token||!enabled)return null;
@@ -34,13 +102,26 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
   mode&&R('div',{className:'cc-panel'},
    R('div',{className:'cc-panel-heading'},R('h2',null,mode==='create'?'Crear quiniela gratis':'Mis quinielas'),R('button',{type:'button',disabled:busy,onClick:()=>{setMode(null);setMessage('')}},'Cerrar')),
    busy&&R('p',{role:'status'},'Procesando…'),message&&R('p',{role:'alert',className:'cc-feedback'},message),
-   mode==='create'&&allowed&&R('form',{onSubmit:e=>{e.preventDefault();const form=e.currentTarget,data=values(form);action(async()=>{const created=await request('/quinielas',data);const own=await loadMine();form.reset();setCreateSport('football');setMode('mine');await open(own.find(item=>item.id===created.id)||created);setMessage('Quiniela creada. Ya puedes agregar encuentros.')})}},
-    R('p',{className:'cc-help'},'Crea tu quiniela gratis. No requiere Premium ni canal privado.'),
-    label('Nombre',input('name',{required:true,minLength:3,maxLength:100,disabled:busy})),
-    label('Descripción',R('textarea',{name:'description',maxLength:700,rows:3,disabled:busy})),
-    sportFields(createSport,setCreateSport,{mixed:true,prefix:'create'}),
-    R('p',{className:'cc-help'},'El cierre se calcula al agregar los encuentros. Horarios de Ciudad de México.'),
-    R('button',{type:'submit',disabled:busy},'Crear quiniela gratis')
+   mode==='create'&&allowed&&R('form',{onSubmit:e=>{e.preventDefault();const form=e.currentTarget,data=created?{sport:created.sport}:values(form);action(async()=>{
+    if(createUnknown)throw Error('Revisa Mis quinielas antes de volver a crear: la respuesta anterior no se pudo confirmar.');
+    if(!rows.length)throw Error('Indica el número de encuentros y pulsa Crear casillas.');
+    const pending=rows.filter(r=>!r.saved);pending.forEach(r=>payload(r,data.sport));
+    if(pending.some(r=>r.uncertain))throw Error('Hay un encuentro pendiente de confirmar. Pulsa Verificar guardado.');
+    let target=created;
+    if(!target){try{target=await request('/quinielas',data);setCreated(target)}catch(e){if(e.uncertain)setCreateUnknown(true);throw e}}
+    await saveRows(target,pending,data.sport);
+    const own=await loadMine();setMode('mine');await open(own.find(q=>q.id===target.id)||target);setCreateSport('football');setMessage('Quiniela creada con todos sus encuentros.');
+   })}},
+    R('p',{className:'cc-help'},'Prepara tus encuentros y crea la quiniela al terminar. Horarios de Ciudad de México.'),
+    R('fieldset',{className:'cc-metadata',disabled:busy||!!created||createUnknown},
+     label('Nombre de la quiniela',input('name',{required:true,minLength:3,maxLength:100})),
+     label('Descripción (opcional)',R('textarea',{name:'description',maxLength:700,rows:2})),
+     sportFields(createSport,setCreateSport,{mixed:true,prefix:'create'})
+    ),
+    created&&R('p',{className:'cc-feedback'},'Quiniela creada. Completa los encuentros pendientes; los guardados no se enviarán otra vez.'),
+    createUnknown&&R('p',{role:'alert',className:'cc-feedback'},'No se pudo confirmar la creación. Revisa Mis quinielas antes de intentarlo de nuevo para evitar duplicados.'),
+    editor(createSport,'create'),
+    R('button',{type:'submit',className:'cc-primary',disabled:busy||!rows.length||createUnknown||rows.some(r=>r.uncertain)},created?'Completar encuentros pendientes':'Crear quiniela')
    ),
    mode==='create'&&!allowed&&!busy&&R('p',null,'Entra a Connect y comprueba que tu cuenta esté aprobada para crear quinielas.'),
    mode==='mine'&&R(p.Fragment,null,
@@ -72,13 +153,15 @@ var e=Object.create,t=Object.defineProperty,n=Object.getOwnPropertyDescriptor,r=
     ),
     selected&&R('section',{className:'cc-detail',key:'manage-'+selected.id},
      R('h3',null,selected.name),R('p',null,'Tipo de quiniela: '+sportLabel(selected.sport)),R('p',null,'Código para invitar: ',R('strong',null,selected.code)),R('a',{href:link(selected)},'Abrir para participar'),
-     allowed&&R('form',{onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget),mixed=selected.sport!=='mixed'&&normalize(data.sport)!==selected.sport;if(mixed&&!window.confirm('Al agregar otro deporte, esta quiniela pasará a Mixta. Se conservarán los encuentros y pronósticos existentes. ¿Continuar?'))return;action(async()=>{const result=await request('/quinielas/'+selected.id+'/matches'+(mixed?'?allow_mixed=true':''),data);const own=await loadMine();await open(own.find(item=>item.id===selected.id)||{...selected,sport:result.competition_sport||selected.sport});setMessage('Encuentro agregado.')})}},
-      R('h4',null,'Agregar encuentro'),label('Fecha',input('match_date',{type:'date',required:true,disabled:busy})),label('Hora',input('match_time',{type:'time',required:true,disabled:busy})),label('Liga',input('league',{required:true,maxLength:120,disabled:busy})),label('Partido',input('partido',{required:true,maxLength:200,placeholder:'Local vs Visitante',disabled:busy})),
-      sportFields(matchSport,setMatchSport,{prefix:'match-'+selected.id,initial:selected.sport?.startsWith('other:')?selected.sport.slice(6):''}),R('button',{type:'submit',disabled:busy},'Agregar encuentro')
+     allowed&&R('section',{className:'cc-builder'},
+      R('h4',null,'Agregar encuentros'),
+      R('div',{className:'cc-batch-sport'},sportFields(matchSport,setMatchSport,{mixed:true,prefix:'batch',customChange:e=>setBatchOther(e.target.value),initial:selected.sport?.startsWith('other:')?selected.sport.slice(6):''})),
+      editor(matchSport,'manage'),
+      rows.length>0&&R('button',{type:'button',className:'cc-primary',disabled:busy||rows.every(r=>r.saved)||rows.some(r=>r.uncertain),onClick:()=>action(async()=>{const sport=batchSport();const pending=rows.filter(r=>!r.saved);pending.forEach(r=>payload(r,sport));if(!confirmMixed(selected,pending,sport))return;await saveRows(selected,pending,sport);await refreshSelected(selected);setMessage('Encuentros guardados.');})},'Agregar todos los pendientes')
      ),
      R('h4',null,'Encuentros y resultados'),!matches.length&&R('p',null,'Todavía no hay encuentros.'),
      ...matches.map(item=>R('section',{key:item.id,className:'cc-match'},R('h4',null,item.raw_match),R('p',{className:'cc-help'},sportLabel(item.sport)+' · '+item.match_date+' · '+item.match_time+' · '+item.league),
-      allowed&&R('form',{onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget);action(async()=>{await request('/quinielas/'+selected.id+'/results',{match_id:item.id,home_goals:Number(data.home_goals),away_goals:Number(data.away_goals)});const own=await loadMine();await open(own.find(q=>q.id===selected.id)||selected);setMessage('Resultado guardado.')})}},
+      allowed&&R('form',{className:'cc-score-form',onSubmit:e=>{e.preventDefault();const data=values(e.currentTarget);action(async()=>{await request('/quinielas/'+selected.id+'/results',{match_id:item.id,home_goals:Number(data.home_goals),away_goals:Number(data.away_goals)});const own=await loadMine();await open(own.find(q=>q.id===selected.id)||selected,true);setMessage('Resultado guardado.')})}},
        label('Marcador local',input('home_goals',{type:'number',min:0,step:1,required:true,defaultValue:item.home_goals??'',disabled:busy})),label('Marcador visitante',input('away_goals',{type:'number',min:0,step:1,required:true,defaultValue:item.away_goals??'',disabled:busy})),R('button',{type:'submit',disabled:busy},'Guardar resultado')
       )
      )),
