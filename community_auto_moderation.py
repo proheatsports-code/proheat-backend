@@ -60,7 +60,7 @@ class Analyzer:
         if not python.is_file() or not model.is_file():raise RuntimeError('Detector sin preparar. Ejecuta preparar_detector.ps1 o revisa manualmente.')
         request={'path':str(source),'mime':row['mime'],'model':str(model.resolve()),'ffmpeg':os.getenv('PROHEAT_FFMPEG','')}
         # Resolving a venv Python symlink would bypass that environment on Linux.
-        run=subprocess.run([str(python.absolute()),str(Path(__file__).with_name('community_content_scanner.py'))],input=json.dumps(request),text=True,capture_output=True,timeout=150,env={**os.environ,'OMP_NUM_THREADS':'1'},cwd=str(Path(__file__).parent))
+        run=subprocess.run([str(python.absolute()),str(Path(__file__).with_name('community_content_scanner.py'))],input=json.dumps(request),text=True,capture_output=True,timeout=600,env={**os.environ,'OMP_NUM_THREADS':'1'},cwd=str(Path(__file__).parent))
         if run.returncode:raise RuntimeError('El detector local no pudo analizar el archivo. Revisa su instalación o decide manualmente.')
         result=json.loads(run.stdout)
         if result.get('outcome') not in {'approved','review'}:raise RuntimeError('Respuesta del detector inválida.')
@@ -73,7 +73,7 @@ class Analyzer:
         now=int(time.time());lease=uuid.uuid4().hex;db=self.ctx['db']
         with db(True) as c:
             # A crashed process is recovered only after its bounded subprocess lease expires.
-            c.execute("UPDATE community_content_checks SET status='pending',lease='',revision=revision+1 WHERE status='processing' AND updated_at<?",(now-300,))
+            c.execute("UPDATE community_content_checks SET status='pending',lease='',revision=revision+1 WHERE status='processing' AND updated_at<?",(now-900,))
             row=c.execute("SELECT m.*,a.revision FROM community_content_checks a JOIN community_media m ON m.id=a.media_id WHERE a.status='pending' ORDER BY a.created_at,a.media_id LIMIT 1").fetchone()
             if not row:return False
             row=dict(row)

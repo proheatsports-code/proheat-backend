@@ -1,5 +1,7 @@
 """Comunidad ProHeat: native account sessions, private media, and additive tables."""
 import contextlib
+import asyncio
+import community_video_limits
 import community_external_links as external_links
 import community_image_memory as image_memory
 import community_carousels as carousel
@@ -500,15 +502,17 @@ def install_community(app, native):
         elif prefix[4:8]==b'ftyp':mime,ext='video/mp4','.mp4'
         elif prefix.startswith(b'\x1a\x45\xdf\xa3'):mime,ext='video/webm','.webm'
         if not mime or (purpose=='avatar' and not mime.startswith('image/')):raise HTTPException(415,'Usa JPG, PNG, WebP, MP4 o WebM; foto de perfil solo imagen.')
-        limit=(4 if mime.startswith('image/') else 25)*1024*1024
+        limit=(4 if mime.startswith('image/') else 100)*1024*1024
         mid=uuid.uuid4().hex;filename=mid+ext;target=media_dir/filename;size=0
         try:
             with target.open('xb') as output:
                 chunk=prefix
                 while chunk:
                     size+=len(chunk)
-                    if size>limit:raise HTTPException(413,'Máximo 4 MB por imagen o 25 MB por video.')
+                    if size>limit:raise HTTPException(413,'Máximo 4 MB por imagen o 100 MB por video (máximo 5 minutos).')
                     output.write(chunk);chunk=await file.read(65536)
+            if mime.startswith('video/'):
+                await asyncio.to_thread(community_video_limits.validate, target)
             with db(True) as c:
                 access_control.can_publish(c,u);throttle(c,u,'upload',20,3600)
                 used=c.execute('SELECT coalesce(sum(size),0) FROM community_media WHERE user_id=?',(u['user_id'],)).fetchone()[0]

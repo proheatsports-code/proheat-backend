@@ -16,7 +16,7 @@ import tempfile
 MODEL_ID='onnx-community/nsfw_image_detection-ONNX@1ceb3c7fe1e9f3f2507e6df577437f23a9149fd5/q8'
 MODEL_SHA='d9afb1e057104e6cc8616d174f0f6a8b8b0389c839eea7d5efa4bdf1a77efd27'
 THRESHOLD=0.35
-MAX_SECONDS=120
+MAX_SECONDS=300
 
 def verify_model(path):
     h=hashlib.sha256()
@@ -59,12 +59,12 @@ def main(request):
         info=json.loads(p.stdout);streams=[s for s in info.get('streams',[]) if s.get('codec_type')=='video']
         if len(streams)!=1 or streams[0].get('width',0)*streams[0].get('height',0)>8_294_400:raise ValueError('Video con varias pistas o resolución superior a 4K: revisión manual.')
         duration=float(info['format']['duration'])
-        if not math.isfinite(duration) or duration<=0 or duration>MAX_SECONDS:raise ValueError('Video de más de 120 segundos o duración inválida: revisión manual.')
+        if not math.isfinite(duration) or duration<=0 or duration>MAX_SECONDS:raise ValueError('Video de más de 5 minutos o duración inválida: revisión manual.')
         with tempfile.TemporaryDirectory(prefix='proheat_frames_') as temp:
             out=Path(temp)
             # One frame per second, including first and last; never just the preview.
             base=[str(ffmpeg),'-nostdin','-hide_banner','-loglevel','error','-threads','1','-protocol_whitelist','file,pipe']
-            p=subprocess.run(base+['-i',str(source),'-an','-vf','fps=1,scale=224:224','-frames:v','120',str(out/'frame-%03d.png')],capture_output=True,timeout=35)
+            p=subprocess.run(base+['-i',str(source),'-an','-vf','fps=1,scale=224:224','-frames:v','300',str(out/'frame-%03d.png')],capture_output=True,timeout=120)
             if p.returncode:raise ValueError('No se pudo extraer la secuencia del video.')
             for n,at in enumerate((0,max(0,duration-0.1))):
                 p=subprocess.run(base+['-ss',str(at),'-i',str(source),'-an','-frames:v','1','-vf','scale=224:224',str(out/f'edge-{n}.png')],capture_output=True,timeout=15)
