@@ -69,7 +69,7 @@ async function openProfile(uid){const p=await api('/profiles/'+encodeURIComponen
  if(!$('profileForm').hidden){$('displayName').value=p.display_name;$('bio').value=p.bio;$('accountType').value=p.account_type;$('avatarFile').value='';$('favoriteSports').innerHTML=Object.entries(S.sports).map(([code,label])=>`<label><input type="checkbox" value="${escapeText(code)}" ${p.sports.includes(code)?'checked':''}>${escapeText(label)}</label>`).join('');}
  if(!$('profileDialog').open)$('profileDialog').showModal();fillMedia($('profileView'));
 }
-async function uploadFile(file,purpose='post'){const max=file.type.startsWith('image/')?4:25;if(file.size>max*1024*1024)throw Error(`El archivo supera ${max} MB.`);const fd=new FormData();fd.set('file',file);fd.set('purpose',purpose);return api('/media',{method:'POST',body:fd});}
+async function uploadFile(file,purpose='post'){const max=file.type.startsWith('image/')?4:100;if(file.size>max*1024*1024)throw Error(`El archivo supera ${max} MB.`);const fd=new FormData();fd.set('file',file);fd.set('purpose',purpose);return api('/media',{method:'POST',body:fd});}
 async function showComments(id,more=false){
  let state=S.comments.get(id)||{items:[],next:null};const data=await api(`/posts/${id}/comments${more && state.next?'?after='+state.next:''}`);state={items:more?[...state.items,...data.items]:data.items,next:data.next};S.comments.set(id,state);const latest=await api('/posts/'+id);S.posts.set(id,latest);const button=document.querySelector(`[data-comments="${id}"]`);if(button)button.textContent='Conversar · '+latest.comments;renderComments(id);
 }
