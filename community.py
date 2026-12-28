@@ -1,5 +1,6 @@
 """Comunidad ProHeat: native account sessions, private media, and additive tables."""
 import contextlib
+import community_storage_cleanup as storage_cleanup
 import asyncio
 import community_video_limits
 import community_external_links as external_links
@@ -138,7 +139,7 @@ def install_community(app, native):
             is_proof=bool(re.fullmatch(r'/api/community/payments/orders/phch_[a-f0-9]{32}/proof',scope['path'])) and scope.get('method')=='POST'
             is_subscriber_proof=bool(re.fullmatch(r'/api/community/creator-payments/requests/sub_[a-f0-9]{32}/proof',scope['path'])) and scope.get('method')=='PUT'
             is_proof=is_proof or is_subscriber_proof
-            maximum=27*1024*1024 if is_media else (6*1024*1024 if is_proof else 65536)
+            maximum=102*1024*1024 if is_media else (6*1024*1024 if is_proof else 65536)
             headers=dict(scope.get('headers',[]))
             try:declared=int(headers.get(b'content-length',b'0'))
             except ValueError:declared=maximum+1
@@ -503,7 +504,7 @@ def install_community(app, native):
         elif prefix.startswith(b'\x1a\x45\xdf\xa3'):mime,ext='video/webm','.webm'
         if not mime or (purpose=='avatar' and not mime.startswith('image/')):raise HTTPException(415,'Usa JPG, PNG, WebP, MP4 o WebM; foto de perfil solo imagen.')
         limit=(4 if mime.startswith('image/') else 100)*1024*1024
-        mid=uuid.uuid4().hex;filename=mid+ext;target=media_dir/filename;size=0
+        mid=uuid.uuid4().hex;filename=mid+ext;target=media_dir/filename;size=0;committed=False
         try:
             with target.open('xb') as output:
                 chunk=prefix
@@ -513,17 +514,24 @@ def install_community(app, native):
                     output.write(chunk);chunk=await file.read(65536)
             if mime.startswith('video/'):
                 await asyncio.to_thread(community_video_limits.validate, target)
+            else:
+                await asyncio.to_thread(storage_cleanup.validate_image,target,mime)
             with db(True) as c:
                 access_control.can_publish(c,u);throttle(c,u,'upload',20,3600)
+                storage_cleanup.before_upload(c,u['user_id'],size)
                 used=c.execute('SELECT coalesce(sum(size),0) FROM community_media WHERE user_id=?',(u['user_id'],)).fetchone()[0]
                 total=c.execute('SELECT coalesce(sum(size),0) FROM community_media').fetchone()[0]
-                if used+size>250*1024*1024 or total+size>int(os.getenv('PROHEAT_COMMUNITY_MAX_BYTES',str(1024**3))):raise HTTPException(413,'El almacenamiento disponible está lleno.')
+                if used+size>storage_cleanup.USER_LIMIT:raise HTTPException(413,'Tu cuota de archivos está llena. Revisa Almacenamiento y limpieza automática.')
+                if total+size>storage_cleanup.total_limit():raise HTTPException(413,'La cuota global de Connect está llena. El administrador puede revisar Almacenamiento y limpieza automática.')
                 c.execute('INSERT INTO community_media VALUES (?,?,?,?,?,?,?)',(mid,u['user_id'],purpose,mime,size,filename,int(time.time())))
                 image_memory.register(c,mid,media_dir)
                 auto_moderation.enqueue(c,mid)
+            committed=True
+            await asyncio.to_thread(storage_cleanup.drain,db,media_dir)
             return {'id':mid,'mime':mime,'size':size}
         except BaseException:
-            target.unlink(missing_ok=True);raise
+            if not committed:target.unlink(missing_ok=True)
+            raise
         finally:await file.close()
 
     @app.delete('/api/community/media/{mid}')
@@ -626,3 +634,4 @@ def install_community(app, native):
     community_post_editing.install(app,native,locals())
 
     community_instagram_publish.install(app,native,{**locals(),"PostIn":PostIn})
+    storage_cleanup.install(app,native,locals())
