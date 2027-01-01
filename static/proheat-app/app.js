@@ -5,8 +5,8 @@
  const $=id=>document.getElementById(id);
  const paths={home:'/app/',connect:'/comunidad/',analysis:'/?vista=clasica#free-picks',pools:'/quinielas/',profile:'/comunidad/?ph_app=perfil'};
  const page=location.pathname.startsWith('/app')?'home':location.pathname.startsWith('/comunidad')?'connect':location.pathname.startsWith('/quinielas')?'pools':'analysis';
- let installCompleted=false;
- const installed=()=>installCompleted||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let installCompleted=false,relatedInstalled=false,installationEpoch=0,noticeClosed=false,redirected=false;
+ const installed=()=>installCompleted||relatedInstalled||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  document.body.classList.add('ph-app-enabled');
  const iconPaths={home:'M3 10 12 3 21 10 M5 9v12h5v-7h4v7h5V9',connect:'M4 4h16v12H9l-5 5V4 M8 8h8 M8 12h5',analysis:'M4 20V4 M4 20h17 M8 16v-4 M13 16V8 M18 16V5',pools:'M8 3h8v7a4 4 0 0 1-8 0V3 M8 5H4v3a4 4 0 0 0 4 4 M16 5h4v3a4 4 0 0 1-4 4 M12 14v5 M8 21h8',profile:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-2a8 8 0 0 1 16 0v2'};
  const nav=document.createElement('nav');nav.className='ph-app-bottom-nav';nav.setAttribute('aria-label','Aplicación ProHeat Sports');
@@ -44,19 +44,55 @@
  }
  window.visualViewport?.addEventListener('resize',keyboard);document.addEventListener('focusin',keyboard);document.addEventListener('focusout',()=>setTimeout(keyboard,120));
  let promptEvent=null;
+ function installedDestination(){
+  if(!installed())return;
+  if(page==='home'&&!redirected){redirected=true;location.replace('/comunidad/');return;}
+  if(page!=='connect'||noticeClosed)return;
+  let box=$('phAppInstalledNotice');
+  if(!box){
+   box=document.createElement('aside');box.id='phAppInstalledNotice';box.className='ph-app-installed-notice';box.setAttribute('role','status');
+   const message=document.createElement('p');message.textContent='ProHeat ya está instalada. Continúa en Connect o abre la app desde su icono.';
+   const close=document.createElement('button');close.type='button';close.textContent='Cerrar';close.setAttribute('aria-label','Cerrar aviso de aplicación instalada');
+   close.addEventListener('click',()=>{noticeClosed=true;box.hidden=true;});box.append(message,close);document.body.append(box);
+  }box.hidden=false;
+ }
  function installState(){
   const status=$('phAppInstallState');if(!status)return;
-  status.textContent=installCompleted?'El navegador confirmó la instalación. Busca ProHeat entre las aplicaciones de tu teléfono.':promptEvent?'Tu navegador ofrece instalación directa. Pulsa Instalar aplicación.':installed()?'Esta ventana se muestra en modo aplicación. Si ya tienes el icono de ProHeat, puedes abrirlo desde allí. Para revisar la instalación, consulta los pasos siguientes.':'Si abriste este sitio desde otra aplicación, usa su menú para abrirlo en Chrome. Si no aparece una ventana de instalación, sigue los pasos siguientes.';
+  status.textContent=installed()?'ProHeat ya está instalada. Puedes continuar en Connect o abrirla desde su icono.':promptEvent?'Tu navegador ofrece instalación directa. Pulsa Instalar aplicación.':'Si abriste este sitio desde otra aplicación, usa su menú para abrirlo en Chrome. Si no aparece una ventana de instalación, sigue los pasos siguientes.';
  }
  function help(){installState();const box=$('phAppInstallHelp');if(box){box.open=true;box.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}}
- function installButtons(){for(const button of document.querySelectorAll('.ph-app-install')){button.hidden=false;button.textContent=promptEvent?'Instalar aplicación':installed()?'Opciones de instalación':'Instalar ProHeat';}installState();}
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptEvent=event;installButtons();});
- window.addEventListener('appinstalled',()=>{installCompleted=true;promptEvent=null;installButtons();});
+ function installButtons(){
+  for(const button of document.querySelectorAll('.ph-app-install')){button.hidden=false;button.textContent=installed()?'Continuar a Connect':promptEvent?'Instalar aplicación':'Instalar ProHeat';}
+  installState();const notice=$('phAppInstalledNotice');if(notice&&!installed())notice.hidden=true;
+ }
+ async function checkInstallation(){
+  const epoch=++installationEpoch;
+  if(typeof navigator.getInstalledRelatedApps==='function'&&window.isSecureContext){
+   try{
+    const apps=await navigator.getInstalledRelatedApps();
+    if(epoch!==installationEpoch)return;
+    const manifestURL=new URL('/proheat-app.webmanifest',location.origin).href;
+    const appID=new URL('/app/',location.origin).href;
+    relatedInstalled=Array.isArray(apps)&&apps.some(app=>{
+     if(app.platform!=='webapp')return false;
+     // Only this PWA can confirm installation; never infer it from another app.
+     try{return (app.id?new URL(app.id,location.origin).href===appID:false)||(app.url?new URL(app.url,location.origin).href===manifestURL:false);}catch{return false;}
+    });
+   }catch{if(epoch!==installationEpoch)return;relatedInstalled=false;}
+  }
+  installButtons();installedDestination();
+ }
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installationEpoch++;installCompleted=false;relatedInstalled=false;promptEvent=event;installButtons();});
+ window.addEventListener('appinstalled',()=>{installationEpoch++;installCompleted=true;promptEvent=null;installButtons();installedDestination();});
  for(const button of document.querySelectorAll('.ph-app-install'))button.addEventListener('click',async()=>{
+  if(installed()){location.assign('/comunidad/');return;}
   if(!promptEvent){help();return;}
   const event=promptEvent;promptEvent=null;button.disabled=true;
   try{await event.prompt();await event.userChoice;}catch{help();}finally{button.disabled=false;installButtons();}
- });installButtons();
+ });installButtons();installedDestination();void checkInstallation();
+ window.addEventListener('pageshow',()=>void checkInstallation());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkInstallation();});
+ matchMedia('(display-mode: standalone)').addEventListener?.('change',()=>{installButtons();installedDestination();});
  $('phAppCopyInstallLink')?.addEventListener('click',async()=>{
   const status=$('phAppCopyStatus');
   try{if(!navigator.clipboard?.writeText)throw Error('Unavailable');await navigator.clipboard.writeText('https://www.proheatsports.com/app/');if(status)status.textContent='Enlace copiado. Pégalo en Chrome o Safari para instalar ProHeat.';}
