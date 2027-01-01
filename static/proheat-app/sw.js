@@ -1,12 +1,12 @@
 /* Public resources only. No APIs, sessions, media, reports or form replay. */
 'use strict';
-const CACHE='proheat-app-public-v1';
+const CACHE='proheat-app-public-v2';
 const PREFIX='proheat-app-public-';
 const PUBLIC_ASSETS=[
  '/static/proheat-app/offline.html',
  '/static/proheat-app/offline.js?v=1',
- '/static/proheat-app/app.css?v=1',
- '/static/proheat-app/app.js?v=1',
+ '/static/proheat-app/app.css?v=2',
+ '/static/proheat-app/app.js?v=2',
  '/static/proheat-app/icon-192.png',
  '/static/proheat-app/icon-512.png',
  '/static/proheat-app/icon-maskable-512.png',
