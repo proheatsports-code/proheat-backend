@@ -4135,3 +4135,7 @@ def community_linked_session_allowed(user):
 # PROHEAT_EXCEL_PUBLICATIONS_V1
 from excel_publications import install as install_excel_publications
 install_excel_publications(app, globals())
+
+# PH_PROHEAT_MOBILE_APP_V1
+from proheat_mobile_app import install as install_proheat_mobile_app
+install_proheat_mobile_app(app, STATIC_DIR)
